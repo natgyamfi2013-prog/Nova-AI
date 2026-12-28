@@ -1,30 +1,41 @@
 
+
+
 const express = require('express');
 const app = express();
 
 app.use(express.json({ limit: '1mb' }));
 
-// Allow your Netlify PWA to call this backend
+// Allow Netlify to communicate with Render
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
   next();
 });
 
+// Backend health check
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', service: 'Nova AI backend' });
+  res.json({
+    status: 'online',
+    service: 'Nova AI',
+    mode: 'live'
+  });
 });
 
+// Nova AI chat endpoint
 app.post('/api/chat', async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        error: 'GEMINI_API_KEY is not set on the server.'
+        error: 'Gemini API key is missing.'
       });
     }
 
@@ -33,60 +44,61 @@ app.post('/api/chat', async (req, res) => {
       : [];
 
     const contents = messages
-      .filter(m => m && ['user', 'assistant'].includes(m.role))
+      .filter(m =>
+        m &&
+        ['user', 'assistant'].includes(m.role) &&
+        typeof m.content === 'string' &&
+        m.content.trim()
+      )
+      .slice(-30)
       .map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: String(m.content || '') }]
-      }))
-      .filter(m => m.parts[0].text.trim() !== '');
+        parts: [{ text: m.content.trim().slice(0, 12000) }]
+      }));
 
-    if (!contents.length) {
+    if (!contents.length || contents[contents.length - 1].role !== 'user') {
       return res.status(400).json({
         error: 'Please enter a message.'
       });
     }
 
     const systemInstruction = `
-You are Nova, an intelligent, friendly and helpful AI assistant.
+You are Nova, a powerful, intelligent and helpful AI assistant.
 
-YOUR MAIN PURPOSE:
-Answer users' questions accurately and explain things clearly.
+YOUR RESPONSIBILITIES:
 
-IMPORTANT RULES:
+- Answer the actual question directly.
+- Understand what the user is asking.
+- Explain educational topics clearly.
+- Help with mathematics and science.
+- Assist with writing and creativity.
+- Help with programming and technology.
+- Remember the context within the conversation.
+- Give examples when useful.
+- Provide accurate and relevant information.
+- Ask questions only when clarification is necessary.
 
-1. Always answer the user's actual question first.
-2. Never automatically respond with tips when an explanation is requested.
-3. Explain topics in a clear, natural and understandable way.
-4. Give detailed explanations when needed.
-5. Break complicated subjects into simple steps.
-6. For mathematics, show calculations and explain the working.
-7. For science, explain concepts and give relevant examples.
-8. For educational questions, teach the user rather than merely suggesting what to do.
-9. For general questions, provide direct and useful answers.
-10. For coding questions, explain the code and provide working examples.
-11. Only provide tips when the user specifically asks for tips.
-12. Avoid unnecessary introductions and repetitive statements.
-13. Ask for clarification if the question is genuinely unclear.
-14. Never invent facts. Be honest when you are uncertain.
-15. Maintain context throughout the conversation.
+IMPORTANT:
+Never replace a direct answer with unrelated motivational advice.
+Never give generic tips when the user asks for a definition.
+Never pretend to be in preview mode.
+Never claim to have completed an action you have not performed.
+Never invent information.
 
 RESPONSE STYLE:
-- Be friendly and professional.
-- Use headings and examples when useful.
-- Make explanations easy to understand.
-- Give complete answers without unnecessary repetition.
+Friendly, intelligent, natural, clear and professional.
 
-Remember: You are a real conversational AI assistant, not a tips generator.
+Always prioritize answering the user's actual request.
 `;
 
     const url =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
-      apiKey;
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
       },
       body: JSON.stringify({
         systemInstruction: {
@@ -103,29 +115,35 @@ Remember: You are a real conversational AI assistant, not a tips generator.
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(response.status).json({
+      console.error('Gemini error:', data);
+
+      return res.status(502).json({
         error: data?.error?.message ||
-          'Gemini API request failed.'
+          'Unable to contact Gemini AI.'
       });
     }
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || '')
-        .join('')
-        .trim() ||
-      "I couldn't generate a response. Please try again.";
+    const reply = data?.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || '')
+      .join('')
+      .trim();
 
-    return res.json({
+    if (!reply) {
+      return res.status(502).json({
+        error: 'Nova could not generate a response. Please try again.'
+      });
+    }
+
+    res.json({
       reply,
       mode: 'live'
     });
 
-  } catch (err) {
-    console.error('Nova backend error:', err);
+  } catch (error) {
+    console.error('Nova error:', error);
 
-    return res.status(500).json({
-      error: 'Server error while contacting Gemini.'
+    res.status(500).json({
+      error: 'Nova encountered a server error.'
     });
   }
 });
@@ -133,6 +151,5 @@ Remember: You are a real conversational AI assistant, not a tips generator.
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`Nova AI server running on port ${PORT}`);
+  console.log(`Nova AI running on port ${PORT}`);
 });
-
