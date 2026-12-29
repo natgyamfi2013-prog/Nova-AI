@@ -39,9 +39,6 @@ app.use((req, res, next) => {
     return res.sendStatus(204);
   }
 
-  next();
-});
-
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
   }
