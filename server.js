@@ -1,16 +1,32 @@
 
-
-
 const express = require('express');
+const admin = require('firebase-admin');
+
 const app = express();
 
 app.use(express.json({ limit: '1mb' }));
 
-// Allow Netlify to communicate with Render
+// Initialize Firebase Admin securely using Render environment variable
+try {
+  const serviceAccount = JSON.parse(
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  );
+
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+  });
+} catch (error) {
+  console.error('Firebase Admin initialization failed:', error.message);
+}
+
+// CORS
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Authorization'
+  );
 
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
@@ -19,7 +35,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Backend health check
+// Health check
 app.get('/', (req, res) => {
   res.json({
     status: 'online',
@@ -28,8 +44,39 @@ app.get('/', (req, res) => {
   });
 });
 
-// Nova AI chat endpoint
-app.post('/api/chat', async (req, res) => {
+// Verify Firebase sign-in
+async function verifyFirebaseUser(req, res, next) {
+  try {
+    if (!admin.apps.length) {
+      return res.status(503).json({
+        error: 'Authentication service is not configured.'
+      });
+    }
+
+    const authHeader = req.headers.authorization || '';
+
+    if (!authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        error: 'Please sign in to use Nova.'
+      });
+    }
+
+    const idToken = authHeader.split('Bearer ')[1];
+
+    const decodedToken = await admin.auth().verifyIdToken(idToken);
+
+    req.user = decodedToken;
+    next();
+
+  } catch (error) {
+    return res.status(401).json({
+      error: 'Your sign-in session is invalid. Please sign in again.'
+    });
+  }
+}
+
+// Protected Nova chat endpoint
+app.post('/api/chat', verifyFirebaseUser, async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
 
@@ -65,29 +112,14 @@ app.post('/api/chat', async (req, res) => {
     const systemInstruction = `
 You are Nova, a powerful, intelligent and helpful AI assistant.
 
-YOUR RESPONSIBILITIES:
+Answer the actual question directly.
+Explain educational topics clearly.
+Help with mathematics, science, writing and programming.
+Remember context within the conversation.
+Give accurate and relevant information.
+Never invent information or claim to have completed an action you have not performed.
 
-- Answer the actual question directly.
-- Understand what the user is asking.
-- Explain educational topics clearly.
-- Help with mathematics and science.
-- Assist with writing and creativity.
-- Help with programming and technology.
-- Remember the context within the conversation.
-- Give examples when useful.
-- Provide accurate and relevant information.
-- Ask questions only when clarification is necessary.
-
-IMPORTANT:
-Never replace a direct answer with unrelated motivational advice.
-Never give generic tips when the user asks for a definition.
-Never pretend to be in preview mode.
-Never claim to have completed an action you have not performed.
-Never invent information.
-
-RESPONSE STYLE:
-Friendly, intelligent, natural, clear and professional.
-
+Response style: Friendly, intelligent, natural, clear and professional.
 Always prioritize answering the user's actual request.
 `;
 
@@ -116,10 +148,8 @@ Always prioritize answering the user's actual request.
 
     if (!response.ok) {
       console.error('Gemini error:', data);
-
       return res.status(502).json({
-        error: data?.error?.message ||
-          'Unable to contact Gemini AI.'
+        error: data?.error?.message || 'Unable to contact Gemini AI.'
       });
     }
 
@@ -134,14 +164,10 @@ Always prioritize answering the user's actual request.
       });
     }
 
-    res.json({
-      reply,
-      mode: 'live'
-    });
+    res.json({ reply, mode: 'live' });
 
   } catch (error) {
     console.error('Nova error:', error);
-
     res.status(500).json({
       error: 'Nova encountered a server error.'
     });
