@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
   <title>Nova AI</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -14,7 +20,9 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
     }
+
     header {
       padding: 18px;
       background: #172438;
@@ -22,39 +30,59 @@
       font-size: 22px;
       font-weight: bold;
     }
+
+    #status {
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+      background: #142033;
+    }
+
     #chat {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
     }
+
     .message {
       padding: 12px;
       margin: 10px 0;
       border-radius: 12px;
       max-width: 85%;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
     }
+
     .user {
       background: #2563eb;
       margin-left: auto;
     }
+
     .nova {
       background: #263449;
       margin-right: auto;
     }
+
     form {
       display: flex;
       gap: 8px;
       padding: 12px;
       background: #172438;
     }
+
     input {
       flex: 1;
+      min-width: 0;
       padding: 14px;
       border: 0;
       border-radius: 10px;
       font-size: 16px;
+      background: white;
+      color: #111827;
     }
+
     button {
       border: 0;
       border-radius: 10px;
@@ -62,46 +90,46 @@
       background: #3b82f6;
       color: white;
       font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
     }
   </style>
 </head>
+
 <body>
+
   <header>✦ Nova AI</header>
+
+  <div id="status">Powered by Google Gemini</div>
+
   <main id="chat">
-    <div class="message nova">Hello! I'm Nova. How can I help you today?</div>
+    <div class="message nova">
+      Hello! I'm Nova. How can I help you today?
+    </div>
   </main>
+
   <form id="form">
-    <input id="message" placeholder="Ask Nova anything..." autocomplete="off" required>
-    <button type="submit">Send</button>
+    <input
+      id="message"
+      placeholder="Ask Nova anything..."
+      autocomplete="off"
+      required
+    >
+    <button id="send" type="submit">Send</button>
   </form>
+
   <script>
     const form = document.getElementById('form');
     const input = document.getElementById('message');
     const chat = document.getElementById('chat');
+    const sendButton = document.getElementById('send');
+    const status = document.getElementById('status');
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const message = input.value.trim();
-      if (!message) return;
-
-      addMessage(message, 'user');
-      input.value = '';
-
-      const loading = addMessage('Thinking...', 'nova');
-
-      try {
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message })
-        });
-
-        const data = await response.json();
-        loading.textContent = data.reply || data.error || 'Nova could not respond.';
-      } catch (error) {
-        loading.textContent = 'Connection error. Please try again.';
-      }
-    });
+    // Keep conversation history during the current session.
+    const messages = [];
 
     function addMessage(text, type) {
       const div = document.createElement('div');
@@ -111,6 +139,79 @@
       chat.scrollTop = chat.scrollHeight;
       return div;
     }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const message = input.value.trim();
+
+      if (!message || sendButton.disabled) return;
+
+      addMessage(message, 'user');
+
+      // Add the user's message to conversation history.
+      messages.push({
+        role: 'user',
+        content: message
+      });
+
+      input.value = '';
+      sendButton.disabled = true;
+      status.textContent = 'Nova is thinking...';
+
+      const loading = addMessage('Thinking...', 'nova');
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          // Correct format expected by the Gemini backend.
+          body: JSON.stringify({
+            messages: messages
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'Nova could not respond. Please try again.'
+          );
+        }
+
+        if (!data.reply) {
+          throw new Error('Nova returned an empty response.');
+        }
+
+        loading.textContent = data.reply;
+
+        // Save Nova's answer for the next conversation turn.
+        messages.push({
+          role: 'assistant',
+          content: data.reply
+        });
+
+        status.textContent = '✦ Nova is connected';
+
+      } catch (error) {
+        loading.textContent = error.message ||
+          'Connection error. Please try again.';
+
+        // Remove the failed user message from history.
+        messages.pop();
+
+        status.textContent = 'Connection problem';
+
+      } finally {
+        sendButton.disabled = false;
+        input.focus();
+        chat.scrollTop = chat.scrollHeight;
+      }
+    });
   </script>
+
 </body>
 </html>
