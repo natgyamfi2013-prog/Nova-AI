@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Nova AI</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 18px;
+      background: #172438;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .message {
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      max-width: 85%;
+      white-space: pre-wrap;
+    }
+    .user {
+      background: #2563eb;
+      margin-left: auto;
+    }
+    .nova {
+      background: #263449;
+      margin-right: auto;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: #172438;
+    }
+    input {
+      flex: 1;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 0 18px;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>✦ Nova AI</header>
+  <main id="chat">
+    <div class="message nova">Hello! I'm Nova. How can I help you today?</div>
+  </main>
+  <form id="form">
+    <input id="message" placeholder="Ask Nova anything..." autocomplete="off" required>
+    <button type="submit">Send</button>
+  </form>
+  <script>
+    const form = document.getElementById('form');
+    const input = document.getElementById('message');
+    const chat = document.getElementById('chat');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+
+      addMessage(message, 'user');
+      input.value = '';
+
+      const loading = addMessage('Thinking...', 'nova');
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+        loading.textContent = data.reply || data.error || 'Nova could not respond.';
+      } catch (error) {
+        loading.textContent = 'Connection error. Please try again.';
+      }
+    });
+
+    function addMessage(text, type) {
+      const div = document.createElement('div');
+      div.className = 'message ' + type;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+  </script>
+</body>
+</html>
