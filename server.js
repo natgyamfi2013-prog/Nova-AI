@@ -19,14 +19,28 @@ try {
   console.error('Firebase Admin initialization failed:', error.message);
 }
 
-// CORS
+// Restrict access to Nova's Netlify website
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const allowedOrigin = 'https://amazing-llama-e2ff4a.netlify.app';
+  const origin = req.headers.origin;
+
+  if (origin && origin !== allowedOrigin) {
+    return res.status(403).json({
+      error: 'Access denied.'
+    });
+  }
+
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'Content-Type, Authorization'
-  );
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
