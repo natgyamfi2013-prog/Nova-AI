@@ -1,244 +1,124 @@
 
 const express = require('express');
-const admin = require('firebase-admin');
+const path = require('path');
+require('dotenv').config();
 
 const app = express();
+const port = Number(process.env.PORT) || 3000;
+const publicDirectory = path.join(__dirname, 'public');
 
+app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+app.use(express.static(publicDirectory));
 
-// Initialize Firebase Admin
-try {
-  const serviceAccount = JSON.parse(
-    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-  );
+const systemInstruction = `You are Nova, a helpful, thoughtful AI assistant. Give clear, accurate and practical answers. Be friendly, explain things clearly and be transparent about uncertainty.`;
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
-  });
-
-  console.log('Firebase Admin initialized successfully.');
-
-} catch (error) {
-  console.error(
-    'Firebase Admin initialization failed:',
-    error.message
-  );
-}
-
-// CORS: Allow only Nova's Netlify website
-const allowedOrigin =
-  'https://amazing-llama-e2ff4a.netlify.app';
-
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-
-  if (origin && origin !== allowedOrigin) {
-    return res.status(403).json({
-      error: 'Access denied.'
-    });
-  }
-
-  res.setHeader(
-    'Access-Control-Allow-Origin',
-    allowedOrigin
-  );
-
-  res.setHeader('Vary', 'Origin');
-
-  res.setHeader(
-    'Access-Control-Allow-Methods',
-    'GET, POST, OPTIONS'
-  );
-
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'Content-Type, Authorization'
-  );
-
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
-  }
-
-  next();
-});
-
-// Backend health check
-app.get('/', (req, res) => {
+app.get('/api/health', (_req, res) => {
   res.json({
-    status: 'online',
-    service: 'Nova AI',
-    mode: 'live'
+    ok: true,
+    provider: 'Google Gemini',
+    configured: Boolean(process.env.GEMINI_API_KEY)
   });
 });
 
-// Verify Firebase authentication
-async function verifyFirebaseUser(req, res, next) {
-  try {
-    if (!admin.apps.length) {
-      return res.status(503).json({
-        error: 'Authentication service is not configured.'
-      });
-    }
+app.post('/api/chat', async (req, res) => {
+  const messages = req.body?.messages;
 
-    const authHeader = req.headers.authorization || '';
-
-    if (!authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        error: 'Please sign in to use Nova.'
-      });
-    }
-
-    const idToken = authHeader.substring(7);
-
-    const decodedToken =
-      await admin.auth().verifyIdToken(idToken);
-
-    req.user = decodedToken;
-
-    next();
-
-  } catch (error) {
-    console.error('Firebase authentication error:', error.message);
-
-    return res.status(401).json({
-      error: 'Your sign-in session is invalid. Please sign in again.'
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({
+      error: 'Add a message to get started.'
     });
   }
-}
 
-// Protected Nova AI chat endpoint
-app.post('/api/chat', verifyFirebaseUser, async (req, res) => {
-  try {
-    const apiKey = process.env.GEMINI_API_KEY;
+  const conversation = messages
+    .filter(item =>
+      item &&
+      ['user', 'assistant'].includes(item.role) &&
+      typeof item.content === 'string'
+    )
+    .slice(-20)
+    .map(item => ({
+      role: item.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: item.content.slice(0, 12000) }]
+    }));
 
-    if (!apiKey) {
-      return res.status(500).json({
-        error: 'Gemini API key is missing.'
-      });
-    }
-
-    const messages = Array.isArray(req.body.messages)
-      ? req.body.messages
-      : [];
-
-    const contents = messages
-      .filter(m =>
-        m &&
-        ['user', 'assistant'].includes(m.role) &&
-        typeof m.content === 'string' &&
-        m.content.trim()
-      )
-      .slice(-30)
-      .map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{
-          text: m.content.trim().slice(0, 12000)
-        }]
-      }));
-
-    if (
-      !contents.length ||
-      contents[contents.length - 1].role !== 'user'
-    ) {
-      return res.status(400).json({
-        error: 'Please enter a message.'
-      });
-    }
-
-    const systemInstruction = `
-You are Nova, a powerful, intelligent and helpful AI assistant.
-
-YOUR RESPONSIBILITIES:
-
-- Answer the actual question directly.
-- Understand what the user is asking.
-- Explain educational topics clearly.
-- Help with mathematics and science.
-- Assist with writing and creativity.
-- Help with programming and technology.
-- Remember context within the conversation.
-- Give accurate and relevant information.
-- Give examples when useful.
-- Never invent information.
-
-IMPORTANT:
-Never replace a direct answer with unrelated motivational advice.
-Never claim to have completed an action you have not performed.
-Never invent information.
-
-RESPONSE STYLE:
-Friendly, intelligent, natural, clear and professional.
-
-Always prioritize answering the user's actual request.
-`;
-
-    const url =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-
-    const response = await fetch(url, {
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{
-            text: systemInstruction
-          }]
-        },
-
-        contents,
-
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 2048
-        }
-      })
+  if (!conversation.length ||
+      conversation.at(-1).role !== 'user') {
+    return res.status(400).json({
+      error: 'Your latest message must be from you.'
     });
+  }
+
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(503).json({
+      error: 'Gemini API key is not configured.'
+    });
+  }
+
+  try {
+    const model =
+      process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          contents: conversation,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 1200
+          }
+        })
+      }
+    );
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('Gemini error:', data);
-
+      console.error('Gemini error:', data.error?.message);
       return res.status(502).json({
-        error:
-          data?.error?.message ||
-          'Unable to contact Gemini AI.'
+        error: 'Nova could not connect to Gemini.'
       });
     }
 
-    const reply = data?.candidates?.[0]?.content?.parts
+    const reply = data.candidates?.[0]?.content?.parts
       ?.map(part => part.text || '')
       .join('')
       .trim();
 
     if (!reply) {
       return res.status(502).json({
-        error: 'Nova could not generate a response. Please try again.'
+        error: 'Gemini returned an empty response.'
       });
     }
 
     return res.json({
       reply,
-      mode: 'live'
+      mode: 'live',
+      provider: 'gemini'
     });
 
   } catch (error) {
-    console.error('Nova error:', error);
+    console.error('Chat error:', error.message);
 
-    return res.status(500).json({
-      error: 'Nova encountered a server error.'
+    return res.status(502).json({
+      error: 'Something went wrong. Please try again.'
     });
   }
 });
 
-// Start server
-const PORT = process.env.PORT || 3000;
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(publicDirectory, 'index.html'));
+});
 
-app.listen(PORT, () => {
-  console.log(`Nova AI running on port ${PORT}`);
+app.listen(port, () => {
+  console.log(`Nova AI running on port ${port}`);
 });
