@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.amazing_llama_e2ff4a.twa",
+        "sha256_cert_fingerprints": ["4B:88:74:E1:A6:89:44:61:53:BB:0D:95:86:86:C4:82:91:84:F1:6D:41:7E:91:02:37:47:D5:85:E6:C0:74:EA"]
+      }
+    }]
