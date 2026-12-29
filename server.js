@@ -6,7 +6,7 @@ const app = express();
 
 app.use(express.json({ limit: '1mb' }));
 
-// Initialize Firebase Admin securely using Render environment variable
+// Initialize Firebase Admin
 try {
   const serviceAccount = JSON.parse(
     process.env.FIREBASE_SERVICE_ACCOUNT_JSON
@@ -15,13 +15,21 @@ try {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount)
   });
+
+  console.log('Firebase Admin initialized successfully.');
+
 } catch (error) {
-  console.error('Firebase Admin initialization failed:', error.message);
+  console.error(
+    'Firebase Admin initialization failed:',
+    error.message
+  );
 }
 
-// Restrict access to Nova's Netlify website
+// CORS: Allow only Nova's Netlify website
+const allowedOrigin =
+  'https://amazing-llama-e2ff4a.netlify.app';
+
 app.use((req, res, next) => {
-  const allowedOrigin = 'https://amazing-llama-e2ff4a.netlify.app';
   const origin = req.headers.origin;
 
   if (origin && origin !== allowedOrigin) {
@@ -30,14 +38,22 @@ app.use((req, res, next) => {
     });
   }
 
-  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
-  res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader(
+    'Access-Control-Allow-Origin',
+    allowedOrigin
+  );
 
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
-  }
+  res.setHeader('Vary', 'Origin');
+
+  res.setHeader(
+    'Access-Control-Allow-Methods',
+    'GET, POST, OPTIONS'
+  );
+
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Authorization'
+  );
 
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
@@ -46,7 +62,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Health check
+// Backend health check
 app.get('/', (req, res) => {
   res.json({
     status: 'online',
@@ -55,7 +71,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// Verify Firebase sign-in
+// Verify Firebase authentication
 async function verifyFirebaseUser(req, res, next) {
   try {
     if (!admin.apps.length) {
@@ -72,21 +88,25 @@ async function verifyFirebaseUser(req, res, next) {
       });
     }
 
-    const idToken = authHeader.split('Bearer ')[1];
+    const idToken = authHeader.substring(7);
 
-    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    const decodedToken =
+      await admin.auth().verifyIdToken(idToken);
 
     req.user = decodedToken;
+
     next();
 
   } catch (error) {
+    console.error('Firebase authentication error:', error.message);
+
     return res.status(401).json({
       error: 'Your sign-in session is invalid. Please sign in again.'
     });
   }
 }
 
-// Protected Nova chat endpoint
+// Protected Nova AI chat endpoint
 app.post('/api/chat', verifyFirebaseUser, async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -111,10 +131,15 @@ app.post('/api/chat', verifyFirebaseUser, async (req, res) => {
       .slice(-30)
       .map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content.trim().slice(0, 12000) }]
+        parts: [{
+          text: m.content.trim().slice(0, 12000)
+        }]
       }));
 
-    if (!contents.length || contents[contents.length - 1].role !== 'user') {
+    if (
+      !contents.length ||
+      contents[contents.length - 1].role !== 'user'
+    ) {
       return res.status(400).json({
         error: 'Please enter a message.'
       });
@@ -123,14 +148,27 @@ app.post('/api/chat', verifyFirebaseUser, async (req, res) => {
     const systemInstruction = `
 You are Nova, a powerful, intelligent and helpful AI assistant.
 
-Answer the actual question directly.
-Explain educational topics clearly.
-Help with mathematics, science, writing and programming.
-Remember context within the conversation.
-Give accurate and relevant information.
-Never invent information or claim to have completed an action you have not performed.
+YOUR RESPONSIBILITIES:
 
-Response style: Friendly, intelligent, natural, clear and professional.
+- Answer the actual question directly.
+- Understand what the user is asking.
+- Explain educational topics clearly.
+- Help with mathematics and science.
+- Assist with writing and creativity.
+- Help with programming and technology.
+- Remember context within the conversation.
+- Give accurate and relevant information.
+- Give examples when useful.
+- Never invent information.
+
+IMPORTANT:
+Never replace a direct answer with unrelated motivational advice.
+Never claim to have completed an action you have not performed.
+Never invent information.
+
+RESPONSE STYLE:
+Friendly, intelligent, natural, clear and professional.
+
 Always prioritize answering the user's actual request.
 `;
 
@@ -139,15 +177,21 @@ Always prioritize answering the user's actual request.
 
     const response = await fetch(url, {
       method: 'POST',
+
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey
       },
+
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: systemInstruction }]
+          parts: [{
+            text: systemInstruction
+          }]
         },
+
         contents,
+
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 2048
@@ -159,8 +203,11 @@ Always prioritize answering the user's actual request.
 
     if (!response.ok) {
       console.error('Gemini error:', data);
+
       return res.status(502).json({
-        error: data?.error?.message || 'Unable to contact Gemini AI.'
+        error:
+          data?.error?.message ||
+          'Unable to contact Gemini AI.'
       });
     }
 
@@ -175,16 +222,21 @@ Always prioritize answering the user's actual request.
       });
     }
 
-    res.json({ reply, mode: 'live' });
+    return res.json({
+      reply,
+      mode: 'live'
+    });
 
   } catch (error) {
     console.error('Nova error:', error);
-    res.status(500).json({
+
+    return res.status(500).json({
       error: 'Nova encountered a server error.'
     });
   }
 });
 
+// Start server
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
