@@ -2,722 +2,858 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Nova AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10132d">
+<title>Nova AI</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #f8f8ff;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 10% 5%, rgba(117,77,255,.32), transparent 40%),
+    radial-gradient(ellipse at 90% 85%, rgba(36,126,255,.25), transparent 40%),
+    linear-gradient(145deg,#090d20,#171638 55%,#0b1c38);
+}
 
-    header {
-      flex: 0 0 auto;
-      padding: 18px;
-      background: #172438;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 700;
-    }
+header {
+  flex: 0 0 auto;
+  padding: 16px;
+  text-align: center;
+  background: rgba(15,18,47,.88);
+  border-bottom: 1px solid rgba(160,160,255,.2);
+  backdrop-filter: blur(15px);
+}
 
-    #status {
-      flex: 0 0 auto;
-      text-align: center;
-      padding: 9px;
-      font-size: 13px;
-      color: #aeb9c9;
-      background: #142033;
-    }
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-shadow: 0 0 20px #9275ff;
+}
 
-    #chat {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 16px;
-      overscroll-behavior: contain;
-    }
+.tagline {
+  margin-top: 5px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #aeb8e8;
+}
 
-    .message {
-      padding: 14px 16px;
-      margin: 10px 0;
-      border-radius: 16px;
-      max-width: 92%;
-      overflow-wrap: anywhere;
-      line-height: 1.65;
-      font-size: 16px;
-    }
+#status {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 10px;
+  font-size: 12px;
+  color: #c5cefa;
+  background: rgba(25,29,65,.75);
+  border-bottom: 1px solid rgba(160,160,255,.12);
+}
 
-    .user {
-      background: #2563eb;
-      margin-left: auto;
-      border-bottom-right-radius: 5px;
-      white-space: pre-wrap;
-    }
+#chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 15px;
+  overscroll-behavior: contain;
+}
 
-    .nova {
-      background: #263449;
-      margin-right: auto;
-      border-bottom-left-radius: 5px;
-    }
+.welcome {
+  text-align: center;
+  padding: 24px 12px 18px;
+}
 
-    .nova p { margin: 0 0 12px; }
-    .nova p:last-child { margin-bottom: 0; }
+.logo {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 13px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 35px;
+  background: linear-gradient(135deg,#548cff,#a05cff);
+  box-shadow: 0 0 35px rgba(125,100,255,.4);
+}
 
-    .nova h1, .nova h2, .nova h3, .nova h4 {
-      color: #fff;
-      line-height: 1.3;
-      margin: 18px 0 9px;
-      font-weight: 700;
-    }
+.welcome h2 {
+  margin: 8px 0;
+  font-size: 22px;
+}
 
-    .nova h1 { font-size: 1.35em; }
-    .nova h2 { font-size: 1.22em; }
-    .nova h3, .nova h4 { font-size: 1.08em; }
+.welcome p {
+  margin: 7px 0;
+  color: #aeb8dc;
+  font-size: 13px;
+}
 
-    .nova h1:first-child, .nova h2:first-child,
-    .nova h3:first-child, .nova h4:first-child {
-      margin-top: 0;
-    }
+.message {
+  padding: 14px 16px;
+  margin: 11px 0;
+  border-radius: 19px;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  font-size: 15.5px;
+  border: 1px solid rgba(190,195,255,.13);
+  box-shadow: 0 8px 25px rgba(0,0,0,.18);
+}
 
-    .nova strong { color: #fff; font-weight: 700; }
-    .nova em { font-style: italic; }
-    .nova del { opacity: .8; }
+.user {
+  background: linear-gradient(135deg,#4169e9,#8955df);
+  margin-left: auto;
+  border-bottom-right-radius: 5px;
+  white-space: pre-wrap;
+  color: white;
+}
 
-    .nova ul, .nova ol {
-      margin: 7px 0 14px;
-      padding-left: 25px;
-    }
+.nova {
+  background: linear-gradient(145deg,#26345f,#1c294c);
+  margin-right: auto;
+  border-bottom-left-radius: 5px;
+  color: #edf1ff;
+}
 
-    .nova li { margin: 5px 0; padding-left: 2px; }
+.nova p { margin: 0 0 12px; }
+.nova p:last-child { margin-bottom: 0; }
 
-    .nova blockquote {
-      margin: 12px 0;
-      padding: 8px 12px;
-      border-left: 3px solid #60a5fa;
-      background: rgba(15, 23, 42, .35);
-      border-radius: 0 8px 8px 0;
-      color: #dbeafe;
-    }
+.nova h1,.nova h2,.nova h3,.nova h4 {
+  color: white;
+  line-height: 1.3;
+  margin: 18px 0 9px;
+}
 
-    .nova pre {
-      margin: 12px 0;
-      padding: 12px;
-      overflow-x: auto;
-      border-radius: 9px;
-      background: #101827;
-      border: 1px solid #40516a;
-      white-space: pre;
-      line-height: 1.5;
-    }
+.nova h1 { font-size: 1.35em; }
+.nova h2 { font-size: 1.22em; }
+.nova h3,.nova h4 { font-size: 1.08em; }
 
-    .nova pre code {
-      padding: 0;
-      background: transparent;
-      color: #e2e8f0;
-    }
+.nova h1:first-child,.nova h2:first-child,
+.nova h3:first-child,.nova h4:first-child {
+  margin-top: 0;
+}
 
-    .nova code {
-      padding: 2px 5px;
-      border-radius: 5px;
-      background: #101827;
-      color: #bfdbfe;
-      font-family: Consolas, monospace;
-      font-size: .92em;
-    }
+.nova strong { color: white; }
+.nova em { font-style: italic; }
+.nova del { opacity: .8; }
 
-    .nova hr {
-      border: 0;
-      border-top: 1px solid #526176;
-      margin: 15px 0;
-    }
+.nova ul,.nova ol {
+  margin: 7px 0 14px;
+  padding-left: 25px;
+}
 
-    form {
-      flex: 0 0 auto;
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      background: #172438;
-    }
+.nova li { margin: 5px 0; }
 
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-      border: 0;
-      border-radius: 10px;
-      font-size: 16px;
-      background: white;
-      color: #111827;
-    }
+.nova blockquote {
+  margin: 12px 0;
+  padding: 9px 13px;
+  border-left: 3px solid #9b83ff;
+  background: rgba(10,15,40,.55);
+  border-radius: 0 10px 10px 0;
+  color: #dce4ff;
+}
 
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 0 18px;
-      background: #3b82f6;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 15px;
-    }
+.nova pre {
+  margin: 12px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 11px;
+  background: #0b1025;
+  border: 1px solid #414d80;
+  white-space: pre;
+  line-height: 1.5;
+}
 
-    button:disabled { opacity: .6; cursor: wait; }
+.nova pre code {
+  padding: 0;
+  background: transparent;
+  color: #e2e8ff;
+}
 
-    .tool-button {
-      min-width: 44px;
-      padding: 0 10px;
-      background: #334155;
-      font-size: 19px;
-    }
+.nova code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #101832;
+  color: #c9d5ff;
+  font-family: Consolas,monospace;
+  font-size: .92em;
+}
 
-    #photoInput { display: none; }
+.nova hr {
+  border: 0;
+  border-top: 1px solid #52618f;
+  margin: 15px 0;
+}
 
-    #attachmentPreview {
-      display: none;
-      flex: 0 0 auto;
-      padding: 8px 12px;
-      background: #142033;
-      color: #dbeafe;
-      font-size: 13px;
-    }
+#attachmentPreview {
+  display: none;
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  background: rgba(20,28,58,.95);
+  color: #dbe5ff;
+  font-size: 13px;
+  align-items: center;
+  gap: 10px;
+}
 
-    #attachmentPreview.visible {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+#attachmentPreview.visible { display: flex; }
 
-    #attachmentPreview img {
-      width: 48px;
-      height: 48px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
+#photoThumbnail {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(183,194,255,.25);
+}
 
-    #removePhoto {
-      margin-left: auto;
-      padding: 7px 10px;
-      background: #475569;
-    }
+#photoName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-    #voiceButton.listening { background: #dc2626; }
+#removePhoto {
+  margin-left: auto;
+  padding: 8px 10px;
+  background: #35416b;
+  box-shadow: none;
+}
 
-    @media (max-width: 480px) {
-      form {
-        gap: 6px;
-        padding-left: 8px;
-        padding-right: 8px;
-      }
+form {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  padding-bottom: max(12px,env(safe-area-inset-bottom));
+  background: rgba(13,19,43,.96);
+  border-top: 1px solid rgba(160,160,255,.2);
+  box-shadow: 0 -10px 30px rgba(0,0,0,.2);
+}
 
-      form input { padding: 12px 10px; }
-      form button { padding: 0 11px; }
-      .tool-button { min-width: 40px; padding: 0 8px; }
-    }
-  </style>
+#message {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid rgba(174,187,255,.2);
+  border-radius: 15px;
+  outline: none;
+  font-size: 15px;
+  background: #20294d;
+  color: white;
+}
+
+#message::placeholder { color: #aab4d4; }
+
+#message:focus {
+  border-color: #9582ff;
+  box-shadow: 0 0 0 3px rgba(129,116,255,.16);
+}
+
+button {
+  border: 0;
+  border-radius: 14px;
+  padding: 0 16px;
+  background: linear-gradient(135deg,#568bff,#8958ed);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  box-shadow: 0 6px 18px rgba(85,105,236,.25);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.tool-button {
+  min-width: 43px;
+  padding: 0 9px;
+  background: linear-gradient(145deg,#29365f,#354477);
+  border: 1px solid rgba(174,187,255,.16);
+  font-size: 19px;
+  box-shadow: none;
+}
+
+#photoInput { display: none; }
+
+#voiceButton.listening {
+  background: linear-gradient(135deg,#e34c78,#a43bd0);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 0 6px rgba(210,75,145,.15); }
+}
+
+#typing {
+  display: none;
+  color: #b9c5f5;
+  font-size: 13px;
+  padding: 5px 15px 12px;
+  background: rgba(13,19,43,.96);
+}
+
+@media(max-width:480px) {
+  header { padding: 14px 12px; }
+  #chat { padding: 12px 10px; }
+  .message { max-width: 95%; font-size: 15px; }
+  form { gap: 5px; padding-left: 7px; padding-right: 7px; }
+  #message { padding: 12px 9px; font-size: 14px; }
+  form button { padding: 0 10px; }
+  .tool-button { min-width: 38px; padding: 0 7px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
 
 <body>
-  <header>✦ Nova AI</header>
-  <div id="status">Powered by Google Gemini</div>
 
-  <main id="chat" aria-live="polite">
-    <div class="message nova">
-      Hello! I'm Nova. How can I help you today?
-    </div>
-  </main>
+<header>
+  <div class="brand">✦ Nova AI</div>
+  <div class="tagline">YOUR SMART AI ASSISTANT</div>
+</header>
 
-  <div id="attachmentPreview" aria-live="polite">
-    <img id="photoThumbnail" alt="Selected photo preview">
-    <span id="photoName">Photo attached</span>
-    <button id="removePhoto" type="button">Remove</button>
+<div id="status">✦ Connecting to Nova...</div>
+
+<main id="chat" aria-live="polite">
+  <div class="welcome" id="welcome">
+    <div class="logo">✦</div>
+    <h2>Welcome to Nova AI</h2>
+    <p>Your ideas. Your questions. Your AI assistant.</p>
+    <p>How can I help you today?</p>
   </div>
+</main>
 
-  <form id="form">
-    <input
-      id="message"
-      placeholder="Ask Nova anything..."
-      autocomplete="off"
-      aria-label="Message Nova"
-    >
+<div id="attachmentPreview" aria-live="polite">
+  <img id="photoThumbnail" alt="Selected photo preview">
+  <span id="photoName">Photo attached</span>
+  <button id="removePhoto" type="button">Remove</button>
+</div>
 
-    <input
-      id="photoInput"
-      type="file"
-      accept="image/*"
-      capture="environment"
-    >
+<div id="typing">✦ Nova is thinking...</div>
 
-    <button
-      id="cameraButton"
-      class="tool-button"
-      type="button"
-      aria-label="Open camera or choose photo"
-      title="Camera / Photo"
-    >📷</button>
+<form id="form">
+  <input
+    id="message"
+    placeholder="Ask Nova anything..."
+    autocomplete="off"
+    aria-label="Message Nova"
+  >
 
-    <button
-      id="voiceButton"
-      class="tool-button"
-      type="button"
-      aria-label="Start voice input"
-      title="Voice input"
-    >🎙️</button>
+  <input
+    id="photoInput"
+    type="file"
+    accept="image/jpeg,image/png,image/webp,image/gif"
+    capture="environment"
+  >
 
-    <button id="send" type="submit">Send</button>
-  </form>
+  <button
+    id="cameraButton"
+    class="tool-button"
+    type="button"
+    aria-label="Camera or photo"
+    title="Camera / Photo"
+  >📷</button>
 
-  <script>
-    const form = document.getElementById('form');
-    const input = document.getElementById('message');
-    const chat = document.getElementById('chat');
-    const sendButton = document.getElementById('send');
-    const status = document.getElementById('status');
+  <button
+    id="voiceButton"
+    class="tool-button"
+    type="button"
+    aria-label="Voice input"
+    title="Voice input"
+  >🎙️</button>
 
-    const photoInput = document.getElementById('photoInput');
-    const cameraButton = document.getElementById('cameraButton');
-    const voiceButton = document.getElementById('voiceButton');
-    const attachmentPreview = document.getElementById('attachmentPreview');
-    const photoThumbnail = document.getElementById('photoThumbnail');
-    const photoName = document.getElementById('photoName');
-    const removePhotoButton = document.getElementById('removePhoto');
+  <button id="send" type="submit">Send</button>
+</form>
 
-    const messages = [];
+<script>
+const form = document.getElementById('form');
+const input = document.getElementById('message');
+const chat = document.getElementById('chat');
+const sendButton = document.getElementById('send');
+const status = document.getElementById('status');
+const typing = document.getElementById('typing');
 
-    let selectedPhotoData = null;
-    let selectedPhotoType = null;
-    let recognition = null;
-    let isListening = false;
+const photoInput = document.getElementById('photoInput');
+const cameraButton = document.getElementById('cameraButton');
+const voiceButton = document.getElementById('voiceButton');
+const attachmentPreview = document.getElementById('attachmentPreview');
+const photoThumbnail = document.getElementById('photoThumbnail');
+const photoName = document.getElementById('photoName');
+const removePhotoButton = document.getElementById('removePhoto');
 
-    // CAMERA AND PHOTO FEATURE
-    cameraButton.addEventListener('click', () => {
-      photoInput.click();
-    });
+const messages = [];
 
-    photoInput.addEventListener('change', () => {
-      const file = photoInput.files && photoInput.files[0];
+let selectedPhotoData = null;
+let selectedPhotoType = null;
+let recognition = null;
+let isListening = false;
 
-      if (!file) return;
+function scrollToBottom() {
+  chat.scrollTop = chat.scrollHeight;
+}
 
-      if (!file.type.startsWith('image/')) {
-        status.textContent = 'Please choose an image file.';
-        photoInput.value = '';
-        return;
-      }
+function updateStatus(text) {
+  status.textContent = text;
+}
 
-      if (file.size > 6 * 1024 * 1024) {
-        status.textContent = 'Please choose an image smaller than 6 MB.';
-        photoInput.value = '';
-        return;
-      }
+// CONNECTION STATUS
+async function checkConnection() {
+  try {
+    const response = await fetch('/api/health');
+    const data = await response.json();
 
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        selectedPhotoData = String(reader.result).split(',')[1] || '';
-        selectedPhotoType = file.type || 'image/jpeg';
-
-        photoThumbnail.src = reader.result;
-        photoName.textContent = file.name || 'Photo attached';
-
-        attachmentPreview.classList.add('visible');
-        status.textContent = 'Photo attached. Ask Nova about it.';
-      };
-
-      reader.onerror = () => {
-        status.textContent = 'Could not read the photo. Try again.';
-      };
-
-      reader.readAsDataURL(file);
-    });
-
-    function clearPhoto() {
-      selectedPhotoData = null;
-      selectedPhotoType = null;
-      photoInput.value = '';
-      photoThumbnail.removeAttribute('src');
-      attachmentPreview.classList.remove('visible');
-    }
-
-    removePhotoButton.addEventListener('click', clearPhoto);
-
-    // VOICE INPUT FEATURE
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.lang = navigator.language || 'en-US';
-
-      recognition.onstart = () => {
-        isListening = true;
-        voiceButton.classList.add('listening');
-        voiceButton.textContent = '⏹️';
-        status.textContent = 'Listening... speak now.';
-      };
-
-      recognition.onresult = (event) => {
-        let transcript = '';
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-
-        input.value = transcript;
-      };
-
-      recognition.onerror = (event) => {
-        status.textContent = event.error === 'not-allowed'
-          ? 'Please allow microphone access in your browser.'
-          : 'Voice input failed. Please try again or type.';
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        voiceButton.classList.remove('listening');
-        voiceButton.textContent = '🎙️';
-
-        if (input.value.trim()) {
-          status.textContent = 'Voice text ready. Tap Send.';
-        } else {
-          status.textContent = 'Voice input stopped.';
-        }
-      };
-
-      voiceButton.addEventListener('click', () => {
-        if (isListening) {
-          recognition.stop();
-        } else {
-          try {
-            recognition.start();
-          } catch (error) {
-            status.textContent = 'Voice input is starting. Please wait.';
-          }
-        }
-      });
-
+    if (data.ok && data.configured) {
+      updateStatus('✦ Nova is connected');
+    } else if (data.ok) {
+      updateStatus('Nova needs an API key configuration');
     } else {
-      voiceButton.addEventListener('click', () => {
-        status.textContent =
-          'Voice input is not supported here. Try Chrome on Android.';
-      });
+      updateStatus('Nova connection unavailable');
+    }
+  } catch {
+    updateStatus('Connection unavailable');
+  }
+}
+
+checkConnection();
+
+// CAMERA AND PHOTO
+cameraButton.addEventListener('click', () => {
+  photoInput.click();
+});
+
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files?.[0];
+  if (!file) return;
+
+  const allowed = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif'
+  ];
+
+  if (!allowed.includes(file.type)) {
+    updateStatus('Please choose a JPEG, PNG, WebP or GIF image.');
+    photoInput.value = '';
+    return;
+  }
+
+  if (file.size > 6 * 1024 * 1024) {
+    updateStatus('Please choose an image smaller than 6 MB.');
+    photoInput.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    selectedPhotoData = String(reader.result).split(',')[1] || '';
+    selectedPhotoType = file.type;
+
+    photoThumbnail.src = reader.result;
+    photoName.textContent = file.name || 'Photo attached';
+    attachmentPreview.classList.add('visible');
+
+    updateStatus('Photo attached. Ask Nova about it.');
+  };
+
+  reader.onerror = () => {
+    updateStatus('Could not read the photo. Please try again.');
+  };
+
+  reader.readAsDataURL(file);
+});
+
+function clearPhoto() {
+  selectedPhotoData = null;
+  selectedPhotoType = null;
+  photoInput.value = '';
+  photoThumbnail.removeAttribute('src');
+  attachmentPreview.classList.remove('visible');
+}
+
+removePhotoButton.addEventListener('click', clearPhoto);
+
+// VOICE INPUT
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.lang = navigator.language || 'en-US';
+
+  recognition.onstart = () => {
+    isListening = true;
+    voiceButton.classList.add('listening');
+    voiceButton.textContent = '⏹️';
+    updateStatus('Listening... speak now.');
+  };
+
+  recognition.onresult = event => {
+    let transcript = '';
+
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
     }
 
-    // MARKDOWN RENDERING
-    function appendInlineMarkdown(parent, source) {
-      const pattern =
-        /(\*\*[\s\S]+?\*\*|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*)/g;
+    input.value = transcript;
+  };
 
-      let cursor = 0;
-      let match;
+  recognition.onerror = event => {
+    updateStatus(
+      event.error === 'not-allowed'
+        ? 'Please allow microphone access.'
+        : 'Voice input failed. Please try again.'
+    );
+  };
 
-      while ((match = pattern.exec(source)) !== null) {
-        parent.appendChild(
-          document.createTextNode(source.slice(cursor, match.index))
-        );
+  recognition.onend = () => {
+    isListening = false;
+    voiceButton.classList.remove('listening');
+    voiceButton.textContent = '🎙️';
 
-        const token = match[0];
-        let element;
+    updateStatus(
+      input.value.trim()
+        ? 'Voice text ready. Tap Send.'
+        : 'Voice input stopped.'
+    );
+  };
 
-        if (token.startsWith('**')) {
-          element = document.createElement('strong');
-          element.textContent = token.slice(2, -2);
-        } else if (token.startsWith('~~')) {
-          element = document.createElement('del');
-          element.textContent = token.slice(2, -2);
-        } else if (token.startsWith('`')) {
-          element = document.createElement('code');
-          element.textContent = token.slice(1, -1);
-        } else {
-          element = document.createElement('em');
-          element.textContent = token.slice(1, -1);
-        }
+  voiceButton.addEventListener('click', () => {
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
 
-        parent.appendChild(element);
-        cursor = match.index + token.length;
+    try {
+      recognition.start();
+    } catch {
+      updateStatus('Voice input is starting. Please wait.');
+    }
+  });
+
+} else {
+  voiceButton.addEventListener('click', () => {
+    updateStatus('Voice input is not supported in this browser. Try Chrome.');
+  });
+}
+
+// SAFE BASIC MARKDOWN RENDERING
+function appendInlineMarkdown(parent, source) {
+  const pattern =
+    /(\*\*[\s\S]+?\*\*|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*)/g;
+
+  let cursor = 0;
+  let match;
+
+  while ((match = pattern.exec(source)) !== null) {
+    parent.appendChild(
+      document.createTextNode(source.slice(cursor, match.index))
+    );
+
+    const token = match[0];
+    let element;
+
+    if (token.startsWith('**')) {
+      element = document.createElement('strong');
+      element.textContent = token.slice(2, -2);
+    } else if (token.startsWith('~~')) {
+      element = document.createElement('del');
+      element.textContent = token.slice(2, -2);
+    } else if (token.startsWith('`')) {
+      element = document.createElement('code');
+      element.textContent = token.slice(1, -1);
+    } else {
+      element = document.createElement('em');
+      element.textContent = token.slice(1, -1);
+    }
+
+    parent.appendChild(element);
+    cursor = match.index + token.length;
+  }
+
+  parent.appendChild(
+    document.createTextNode(source.slice(cursor))
+  );
+}
+
+function renderMarkdown(container, markdown) {
+  container.replaceChildren();
+
+  const lines = String(markdown || '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n');
+
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith('```')) {
+      i++;
+      const codeLines = [];
+
+      while (
+        i < lines.length &&
+        !lines[i].trim().startsWith('```')
+      ) {
+        codeLines.push(lines[i]);
+        i++;
       }
 
-      parent.appendChild(
-        document.createTextNode(source.slice(cursor))
-      );
+      if (i < lines.length) i++;
+
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+
+      code.textContent = codeLines.join('\n');
+      pre.appendChild(code);
+      container.appendChild(pre);
+      continue;
     }
 
-    function renderMarkdown(container, markdown) {
-      container.replaceChildren();
+    if (/^(-\s*){3,}$|^(\*\s*){3,}$|^(_\s*){3,}$/.test(trimmed)) {
+      container.appendChild(document.createElement('hr'));
+      i++;
+      continue;
+    }
 
-      const lines = String(markdown || '')
-        .replace(/\r\n?/g, '\n')
-        .split('\n');
+    const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
 
-      let i = 0;
+    if (heading) {
+      const h = document.createElement('h' + heading[1].length);
+
+      appendInlineMarkdown(
+        h,
+        heading[2].replace(/\s+#+\s*$/, '')
+      );
+
+      container.appendChild(h);
+      i++;
+      continue;
+    }
+
+    const unordered = trimmed.match(/^[-*+]\s+(.+)$/);
+    const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+    if (unordered || ordered) {
+      const list = document.createElement(ordered ? 'ol' : 'ul');
 
       while (i < lines.length) {
-        const trimmed = lines[i].trim();
+        const current = lines[i].trim();
 
-        if (!trimmed) {
-          i++;
-          continue;
-        }
+        const itemMatch = ordered
+          ? current.match(/^\d+[.)]\s+(.+)$/)
+          : current.match(/^[-*+]\s+(.+)$/);
 
-        if (trimmed.startsWith('```')) {
-          i++;
+        if (!itemMatch) break;
 
-          const codeLines = [];
-
-          while (
-            i < lines.length &&
-            !lines[i].trim().startsWith('```')
-          ) {
-            codeLines.push(lines[i]);
-            i++;
-          }
-
-          if (i < lines.length) i++;
-
-          const pre = document.createElement('pre');
-          const code = document.createElement('code');
-
-          code.textContent = codeLines.join('\n');
-          pre.appendChild(code);
-          container.appendChild(pre);
-          continue;
-        }
-
-        if (/^(\*\s*){3,}$|^(-\s*){3,}$|^(_\s*){3,}$/.test(trimmed)) {
-          container.appendChild(document.createElement('hr'));
-          i++;
-          continue;
-        }
-
-        const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
-
-        if (heading) {
-          const h = document.createElement(
-            'h' + heading[1].length
-          );
-
-          appendInlineMarkdown(
-            h,
-            heading[2].replace(/\s+#+\s*$/, '')
-          );
-
-          container.appendChild(h);
-          i++;
-          continue;
-        }
-
-        const unordered = trimmed.match(/^[-*+]\s+(.+)$/);
-        const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
-
-        if (unordered || ordered) {
-          const list = document.createElement(
-            ordered ? 'ol' : 'ul'
-          );
-
-          while (i < lines.length) {
-            const current = lines[i].trim();
-
-            const itemMatch = ordered
-              ? current.match(/^\d+[.)]\s+(.+)$/)
-              : current.match(/^[-*+]\s+(.+)$/);
-
-            if (!itemMatch) break;
-
-            const li = document.createElement('li');
-            appendInlineMarkdown(li, itemMatch[1]);
-            list.appendChild(li);
-            i++;
-          }
-
-          container.appendChild(list);
-          continue;
-        }
-
-        if (trimmed.startsWith('>')) {
-          const quote = document.createElement('blockquote');
-
-          while (
-            i < lines.length &&
-            lines[i].trim().startsWith('>')
-          ) {
-            const p = document.createElement('p');
-
-            appendInlineMarkdown(
-              p,
-              lines[i].trim().replace(/^>\s?/, '')
-            );
-
-            quote.appendChild(p);
-            i++;
-          }
-
-          container.appendChild(quote);
-          continue;
-        }
-
-        const paragraph = document.createElement('p');
-
-        while (i < lines.length && lines[i].trim()) {
-          const current = lines[i].trim();
-
-          if (
-            /^#{1,4}\s+/.test(current) ||
-            /^[-*+]\s+/.test(current) ||
-            /^\d+[.)]\s+/.test(current) ||
-            current.startsWith('>') ||
-            current.startsWith('```')
-          ) {
-            break;
-          }
-
-          if (paragraph.childNodes.length) {
-            paragraph.appendChild(document.createElement('br'));
-          }
-
-          appendInlineMarkdown(paragraph, current);
-          i++;
-        }
-
-        if (paragraph.childNodes.length) {
-          container.appendChild(paragraph);
-        }
-      }
-    }
-
-    function addMessage(text, type) {
-      const div = document.createElement('div');
-
-      div.className = 'message ' + type;
-
-      if (type === 'nova') {
-        renderMarkdown(div, text);
-      } else {
-        div.textContent = text;
+        const li = document.createElement('li');
+        appendInlineMarkdown(li, itemMatch[1]);
+        list.appendChild(li);
+        i++;
       }
 
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-
-      return div;
+      container.appendChild(list);
+      continue;
     }
 
-    // SEND MESSAGE TO NOVA
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
+    if (trimmed.startsWith('>')) {
+      const quote = document.createElement('blockquote');
 
-      const message = input.value.trim();
+      while (
+        i < lines.length &&
+        lines[i].trim().startsWith('>')
+      ) {
+        const p = document.createElement('p');
+
+        appendInlineMarkdown(
+          p,
+          lines[i].trim().replace(/^>\s?/, '')
+        );
+
+        quote.appendChild(p);
+        i++;
+      }
+
+      container.appendChild(quote);
+      continue;
+    }
+
+    const paragraph = document.createElement('p');
+
+    while (i < lines.length && lines[i].trim()) {
+      const current = lines[i].trim();
 
       if (
-        (!message && !selectedPhotoData) ||
-        sendButton.disabled
+        /^#{1,4}\s+/.test(current) ||
+        /^[-*+]\s+/.test(current) ||
+        /^\d+[.)]\s+/.test(current) ||
+        current.startsWith('>') ||
+        current.startsWith('```')
       ) {
-        return;
+        break;
       }
 
-      if (isListening && recognition) {
-        recognition.stop();
+      if (paragraph.childNodes.length) {
+        paragraph.appendChild(document.createElement('br'));
       }
 
-      const displayMessage =
-        message || 'Please describe this photo.';
+      appendInlineMarkdown(paragraph, current);
+      i++;
+    }
 
-      addMessage(
-        selectedPhotoData
-          ? displayMessage + '\n📷 Photo attached'
-          : displayMessage,
-        'user'
-      );
+    if (paragraph.childNodes.length) {
+      container.appendChild(paragraph);
+    }
+  }
+}
 
-      messages.push({
-        role: 'user',
-        content: displayMessage
-      });
+function addMessage(text, type) {
+  document.getElementById('welcome')?.remove();
 
-      input.value = '';
-      sendButton.disabled = true;
-      cameraButton.disabled = true;
-      voiceButton.disabled = true;
+  const div = document.createElement('div');
+  div.className = 'message ' + type;
 
-      status.textContent = 'Nova is thinking...';
+  if (type === 'nova') {
+    renderMarkdown(div, text);
+  } else {
+    div.textContent = text;
+  }
 
-      const loading = addMessage('Thinking...', 'nova');
+  chat.appendChild(div);
+  scrollToBottom();
 
-      try {
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+  return div;
+}
 
-          body: JSON.stringify({
-            messages: messages,
+// SEND MESSAGE TO NOVA
+form.addEventListener('submit', async event => {
+  event.preventDefault();
 
-            image: selectedPhotoData
-              ? {
-                  mimeType: selectedPhotoType,
-                  data: selectedPhotoData
-                }
-              : null
-          })
-        });
+  const message = input.value.trim();
 
-        const data = await response.json();
+  if (
+    (!message && !selectedPhotoData) ||
+    sendButton.disabled
+  ) {
+    return;
+  }
 
-        if (!response.ok) {
-          throw new Error(
-            data.error ||
-            'Nova could not respond. Please try again.'
-          );
-        }
+  if (isListening && recognition) {
+    recognition.stop();
+  }
 
-        if (!data.reply) {
-          throw new Error('Nova returned an empty response.');
-        }
+  const displayMessage =
+    message || 'Please describe this photo.';
 
-        renderMarkdown(loading, data.reply);
+  addMessage(
+    selectedPhotoData
+      ? displayMessage + '\n📷 Photo attached'
+      : displayMessage,
+    'user'
+  );
 
-        messages.push({
-          role: 'assistant',
-          content: data.reply
-        });
+  messages.push({
+    role: 'user',
+    content: displayMessage
+  });
 
-        if (selectedPhotoData) {
-          clearPhoto();
-        }
+  input.value = '';
+  sendButton.disabled = true;
+  cameraButton.disabled = true;
+  voiceButton.disabled = true;
 
-        status.textContent = '✦ Nova is connected';
+  typing.style.display = 'block';
+  updateStatus('✦ Nova is thinking...');
 
-      } catch (error) {
-        loading.textContent =
-          error.message ||
-          'Connection error. Please try again.';
+  const loading = addMessage('Thinking...', 'nova');
 
-        messages.pop();
-        status.textContent = 'Connection problem';
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
 
-      } finally {
-        sendButton.disabled = false;
-        cameraButton.disabled = false;
-        voiceButton.disabled = false;
+      body: JSON.stringify({
+        messages,
 
-        input.focus();
-        chat.scrollTop = chat.scrollHeight;
-      }
+        image: selectedPhotoData
+          ? {
+              mimeType: selectedPhotoType,
+              data: selectedPhotoData
+            }
+          : null
+      })
     });
-  </script>
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || 'Nova could not respond. Please try again.'
+      );
+    }
+
+    if (!data.reply) {
+      throw new Error('Nova returned an empty response.');
+    }
+
+    renderMarkdown(loading, data.reply);
+
+    messages.push({
+      role: 'assistant',
+      content: data.reply
+    });
+
+    if (selectedPhotoData) {
+      clearPhoto();
+    }
+
+    updateStatus('✦ Nova is connected');
+
+  } catch (error) {
+    loading.textContent =
+      error.message || 'Connection error. Please try again.';
+
+    messages.pop();
+    updateStatus('Connection problem');
+
+  } finally {
+    typing.style.display = 'none';
+    sendButton.disabled = false;
+    cameraButton.disabled = false;
+    voiceButton.disabled = false;
+
+    input.focus();
+    scrollToBottom();
+  }
+});
+</script>
+
 </body>
 </html>
