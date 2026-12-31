@@ -4,486 +4,757 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090e1c">
+<meta name="theme-color" content="#f5f8ff">
 <title>Nova AI</title>
 
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #090e1c;
-  --panel: #111a2d;
-  --accent: #778cff;
-  --purple: #a46bff;
-  --text: #f5f6ff;
-  --muted: #9ba9c4;
-  --border: rgba(145,165,220,.16);
+  --bg:#f6f8fc;
+  --surface:#ffffff;
+  --text:#171b27;
+  --muted:#778196;
+  --line:#e7eaf2;
+  --blue:#5c8df6;
+  --purple:#9875f5;
+  --soft:#eaf2ff;
+  --shadow:0 8px 30px rgba(50,75,130,.09);
 }
 
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 
 body {
-  margin: 0;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  margin:0;
+  height:100dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  color:var(--text);
   background:
-    radial-gradient(ellipse at 10% 0%, #263765 0%, transparent 38%),
-    radial-gradient(ellipse at 100% 70%, #211644 0%, transparent 35%),
+    radial-gradient(ellipse at 5% 95%,#dcecff 0%,transparent 38%),
+    radial-gradient(ellipse at 95% 90%,#e6e0ff 0%,transparent 35%),
     var(--bg);
-  color: var(--text);
-  font-family: Inter, system-ui, sans-serif;
+  transition:background .3s,color .3s;
 }
+
+body.dark {
+  --bg:#101522;
+  --surface:#1a2233;
+  --text:#f4f6ff;
+  --muted:#a0abc1;
+  --line:#303a50;
+  --soft:#263653;
+  --shadow:0 8px 30px rgba(0,0,0,.2);
+  background:
+    radial-gradient(ellipse at 5% 95%,#24395e 0%,transparent 38%),
+    radial-gradient(ellipse at 95% 90%,#342650 0%,transparent 35%),
+    var(--bg);
+}
+
+button {font:inherit;cursor:pointer}
+button:disabled {opacity:.5;cursor:not-allowed}
 
 /* HEADER */
 
 header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 17px;
-  background: rgba(12,19,35,.9);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(18px);
-  z-index: 5;
+  height:68px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:0 17px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(20px);
+  z-index:5;
+}
+
+.icon-button {
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--text);
+  background:transparent;
+  font-size:23px;
+}
+
+.icon-button:active {background:var(--soft)}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1;
 }
 
 .logo {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  background: linear-gradient(135deg,#698aff,#a15bff);
-  font-size: 26px;
-  box-shadow: 0 0 22px #8870ff55;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+  color:white;
+  font-size:27px;
+  background:linear-gradient(135deg,#5d9bff,#a16af4);
+  box-shadow:0 5px 17px #7894f566;
 }
 
-.brand {
-  font-size: 19px;
-  font-weight: 850;
-  letter-spacing: .3px;
+.brand-name {
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:-.5px;
 }
 
-.sub {
-  font-size: 10px;
-  letter-spacing: 1.6px;
-  color: var(--muted);
+.brand-sub {
+  font-size:9px;
+  letter-spacing:1.5px;
+  color:var(--muted);
+  margin-top:2px;
 }
+
+#themeButton {
+  width:39px;
+  height:39px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  color:var(--text);
+  background:var(--surface);
+}
+
+.avatar {
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-weight:700;
+  background:linear-gradient(135deg,#719dff,#9c71e8);
+}
+
+/* CONNECTION */
 
 #status {
-  padding: 9px 16px;
-  font-size: 11px;
-  color: #b9c8ed;
-  background: rgba(15,24,44,.65);
-  border-bottom: 1px solid var(--border);
+  flex-shrink:0;
+  padding:9px 19px;
+  font-size:11px;
+  color:var(--muted);
 }
 
-#status::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: #56dfa0;
-  box-shadow: 0 0 9px #56dfa0;
+#status:before {
+  content:"";
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin-right:7px;
+  border-radius:50%;
+  background:#29c58a;
+  box-shadow:0 0 8px #29c58a88;
 }
 
-/* CHAT */
+/* CHAT AREA */
 
 #chat {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 20px 15px;
-  scroll-behavior: smooth;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:15px 17px 25px;
+  scroll-behavior:smooth;
 }
 
 .welcome {
-  text-align: center;
-  margin: 12vh auto 0;
-  max-width: 330px;
-  color: var(--muted);
+  max-width:440px;
+  margin:8vh auto 25px;
+  text-align:center;
+  animation:fadeIn .6s ease;
 }
 
-.welcome .big {
-  font-size: 65px;
-  color: #9b9aff;
-  text-shadow: 0 0 35px #8274ff;
-  animation: float 3s ease-in-out infinite;
+@keyframes fadeIn {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
 }
 
-.welcome h2 {
-  color: white;
-  font-size: 25px;
-}
-
-.welcome p {
-  font-size: 14px;
-  line-height: 1.7;
+.hero-logo {
+  width:75px;
+  height:75px;
+  display:grid;
+  place-items:center;
+  margin:0 auto 22px;
+  border-radius:25px;
+  color:white;
+  font-size:48px;
+  background:linear-gradient(135deg,#5a9cff,#a36af1);
+  box-shadow:0 12px 35px #7996f455;
+  animation:float 3s ease-in-out infinite;
 }
 
 @keyframes float {
-  50% { transform: translateY(-9px); }
+  50% {transform:translateY(-7px)}
 }
+
+.welcome h1 {
+  font-size:clamp(27px,7vw,38px);
+  line-height:1.2;
+  margin:0 0 12px;
+  letter-spacing:-1.4px;
+}
+
+.welcome h1 span {
+  background:linear-gradient(100deg,#5596ff,#a16be9);
+  color:transparent;
+  background-clip:text;
+}
+
+.welcome p {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+  margin:0 auto 28px;
+}
+
+.suggestions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+  text-align:left;
+}
+
+.suggestion {
+  min-height:90px;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:19px;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow);
+  text-align:left;
+  transition:transform .2s,border .2s;
+}
+
+.suggestion:active {transform:scale(.97)}
+.suggestion:hover {border-color:#91b1ff}
+
+.suggestion .emoji {
+  display:block;
+  font-size:22px;
+  margin-bottom:8px;
+}
+
+.suggestion strong {
+  display:block;
+  font-size:12px;
+  line-height:1.4;
+}
+
+.suggestion small {
+  color:var(--muted);
+  font-size:10px;
+}
+
+/* CHAT MESSAGES */
 
 .message {
-  max-width: 91%;
-  width: fit-content;
-  padding: 13px 16px;
-  border-radius: 19px;
-  margin: 12px 0;
-  line-height: 1.65;
-  font-size: 15px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  animation: appear .25s ease;
-}
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  width:fit-content;
+  max-width:90%;
+  padding:13px 16px;
+  margin:13px 0;
+  border-radius:20px;
+  line-height:1.65;
+  font-size:14px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  animation:fadeIn .25s ease;
 }
 
 .user {
-  margin-left: auto;
-  background: linear-gradient(135deg,#536fe4,#8655cf);
-  border-bottom-right-radius: 5px;
+  margin-left:auto;
+  color:white;
+  background:linear-gradient(135deg,#6397f5,#8b70e9);
+  border-bottom-right-radius:5px;
 }
 
 .nova {
-  margin-right: auto;
-  background: rgba(25,37,62,.95);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: 5px;
+  margin-right:auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  border-bottom-left-radius:5px;
 }
 
-/* THINKING ANIMATION */
+.message-label {
+  font-size:10px;
+  font-weight:800;
+  color:#7b92e8;
+  margin-bottom:5px;
+}
+
+.message-actions {
+  display:flex;
+  gap:8px;
+  margin-top:9px;
+}
+
+.message-actions button {
+  border:0;
+  padding:5px 9px;
+  border-radius:9px;
+  background:var(--soft);
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* THINKING */
 
 #thinking {
-  display: none;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 17px;
-  font-size: 12px;
-  color: #b9c6ed;
+  display:none;
+  align-items:center;
+  gap:10px;
+  padding:8px 15px;
+  color:var(--muted);
+  font-size:12px;
 }
 
-#thinking.show {
-  display: flex;
+#thinking.show {display:flex}
+
+.thinking-logo {
+  color:#8c79ef;
+  font-size:19px;
+  animation:spin 2s linear infinite;
 }
 
-.dots {
-  display: flex;
-  gap: 4px;
-}
+@keyframes spin {to {transform:rotate(360deg)}}
 
+.dots {display:flex;gap:4px}
 .dots span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #9d86ff;
-  animation: bounce .8s infinite alternate;
+  width:6px;height:6px;border-radius:50%;
+  background:#8a83ee;
+  animation:bounce .7s infinite alternate;
 }
-
-.dots span:nth-child(2) { animation-delay: .2s; }
-.dots span:nth-child(3) { animation-delay: .4s; }
+.dots span:nth-child(2) {animation-delay:.2s}
+.dots span:nth-child(3) {animation-delay:.4s}
 
 @keyframes bounce {
-  to { transform: translateY(-6px); opacity: .4; }
+  to {transform:translateY(-6px);opacity:.4}
 }
 
-/* PHOTO PREVIEW */
+/* PREVIEW */
 
 #preview {
-  display: none;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: #16233c;
-  border-top: 1px solid var(--border);
+  display:none;
+  align-items:center;
+  gap:12px;
+  padding:10px 15px;
+  margin:0 14px 8px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--surface);
 }
 
-#preview.show { display: flex; }
+#preview.show {display:flex}
 
 #thumb {
-  width: 58px;
-  height: 58px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid #718bff;
+  width:53px;
+  height:53px;
+  object-fit:cover;
+  border-radius:11px;
 }
 
 #filename {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px;
+  color:var(--muted);
+}
+
+#removePhoto {
+  border:0;
+  background:var(--soft);
+  color:var(--text);
+  padding:8px 11px;
+  border-radius:12px;
+}
+
+/* BOTTOM AREA */
+
+.bottom {
+  flex-shrink:0;
+  padding:5px 13px max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(to bottom,transparent,var(--bg) 20%);
+}
+
+.tabs {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:0 auto 13px;
+}
+
+.tab {
+  border:0;
+  padding:9px 22px;
+  border-radius:25px;
+  color:var(--muted);
+  background:transparent;
+  font-size:13px;
+}
+
+.tab.active {
+  color:var(--text);
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  font-weight:700;
+}
+
+/* CAMERA MENU */
+
+#cameraMenu {
+  display:none;
+  gap:10px;
+  margin:0 0 10px;
+}
+
+#cameraMenu.show {display:flex}
+
+.menu-option {
+  flex:1;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--text);
 }
 
 /* COMPOSER */
 
 .composer {
-  padding: 12px 11px max(12px,env(safe-area-inset-bottom));
-  background: rgba(12,19,35,.96);
-  border-top: 1px solid var(--border);
-  backdrop-filter: blur(20px);
+  min-height:68px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px;
+  border:1px solid #dce4f3;
+  border-radius:35px;
+  background:var(--surface);
+  box-shadow:0 8px 28px rgba(65,96,160,.12);
 }
 
-#cameraMenu {
-  display: none;
-  gap: 10px;
-  padding: 0 0 12px;
-}
-
-#cameraMenu.show { display: flex; }
-
-.menuBtn {
-  flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 12px;
-  background: #1b2944;
-  color: white;
-  font-size: 13px;
-}
-
-.tools {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-#message {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  border-radius: 25px;
-  padding: 0 17px;
-  color: white;
-  background: #1a2740;
-  border: 1px solid #364667;
-  outline: none;
-  font-size: 15px;
-  transition: .2s;
-}
-
-#message:focus {
-  border-color: #8796ff;
-  box-shadow: 0 0 13px #7488ff33;
-}
-
-#message::placeholder { color: #8493b1; }
-
-/* CAMERA AND MIC BUTTONS */
+body.dark .composer {border-color:var(--line)}
 
 .tool {
-  width: 47px;
-  height: 47px;
-  flex: 0 0 47px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid #394a70;
-  background: linear-gradient(145deg,#1e2c48,#121d32);
-  color: white;
-  cursor: pointer;
-  transition: transform .2s, box-shadow .2s;
+  width:43px;
+  height:43px;
+  flex:0 0 43px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  color:var(--text);
+  background:transparent;
+  font-size:24px;
+  transition:.2s;
 }
 
-.tool:active {
-  transform: scale(.88);
+.tool:active {transform:scale(.87)}
+
+#message {
+  flex:1;
+  width:100%;
+  min-width:0;
+  height:43px;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:15px;
 }
 
-.tool svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+#message::placeholder {color:var(--muted)}
+
+/* MIC */
+
+#mic {
+  background:var(--soft);
+  color:#6288e9;
 }
 
-#camera:hover {
-  box-shadow: 0 0 15px #738bff55;
+#mic svg {
+  width:21px;
+  height:21px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:2;
+  stroke-linecap:round;
 }
 
 #mic.active {
-  background: linear-gradient(135deg,#ff416c,#a91e66);
-  border-color: #ff7296;
-  animation: micPulse 1.2s infinite;
+  color:white;
+  background:linear-gradient(135deg,#ff6484,#b04fd3);
+  animation:micPulse 1.1s infinite;
 }
 
 @keyframes micPulse {
-  0%,100% { box-shadow: 0 0 0 0 #ff557755; }
-  50% { box-shadow: 0 0 0 9px #ff557711; }
+  50% {box-shadow:0 0 0 9px #e77aa522}
 }
 
-/* SOUND WAVE */
+/* LIVE VOICE */
+
+#live {
+  color:white;
+  background:linear-gradient(135deg,#649aff,#9c6cf0);
+  box-shadow:0 3px 13px #7f8df455;
+}
+
+#live.active {
+  animation:micPulse 1.1s infinite;
+}
 
 #wave {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 10px 0 4px;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  height:30px;
 }
 
-#wave.show { display: flex; }
+#wave.show {display:flex}
 
 #wave span {
-  width: 4px;
-  height: 9px;
-  border-radius: 5px;
-  background: linear-gradient(#9c80ff,#5d9dff);
-  animation: wave  .7s infinite ease-in-out alternate;
+  width:4px;
+  height:8px;
+  border-radius:5px;
+  background:linear-gradient(#639dff,#a276ed);
+  animation:wave .65s infinite alternate;
 }
 
-#wave span:nth-child(2n) { animation-delay: .15s; }
-#wave span:nth-child(3n) { animation-delay: .3s; }
-#wave span:nth-child(4n) { animation-delay: .45s; }
+#wave span:nth-child(2n) {animation-delay:.2s}
+#wave span:nth-child(3n) {animation-delay:.4s}
 
-@keyframes wave {
-  to { height: 24px; }
-}
+@keyframes wave {to {height:25px}}
 
 #voiceHint {
-  text-align: center;
-  font-size: 10px;
-  color: #8998b7;
-  padding-top: 9px;
+  min-height:17px;
+  padding-top:7px;
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
 }
 
-/* SEND BUTTON */
+/* SEND */
 
 #send {
-  width: 49px;
-  height: 49px;
-  flex: 0 0 49px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  color: white;
-  background: linear-gradient(135deg,#668aff,#a05bff);
-  box-shadow: 0 0 16px #826aff88;
-  cursor: pointer;
-  transition: transform .2s, box-shadow .2s;
+  width:45px;
+  height:45px;
+  flex:0 0 45px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  color:white;
+  background:linear-gradient(135deg,#5c9bff,#9b68ed);
+  box-shadow:0 4px 14px #7896ef66;
+  transition:.2s;
 }
 
-#send:hover {
-  transform: scale(1.07);
-  box-shadow: 0 0 25px #9a73ffbb;
-}
-
-#send:active { transform: scale(.9); }
+#send:active {transform:scale(.88)}
 
 #send svg {
-  width: 23px;
-  height: 23px;
-  fill: none;
-  stroke: white;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width:21px;
+  height:21px;
+  stroke:white;
+  fill:none;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 
-#send.loading svg {
-  animation: sending .8s linear infinite;
+#send.loading svg {animation:spin .8s linear infinite}
+
+/* SIDEBAR */
+
+#overlay {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#10182a66;
+  opacity:0;
+  visibility:hidden;
+  transition:.25s;
 }
 
-@keyframes sending {
-  to { transform: rotate(360deg); }
+#overlay.open {opacity:1;visibility:visible}
+
+#sidebar {
+  position:fixed;
+  top:0;bottom:0;left:0;
+  width:min(300px,85vw);
+  z-index:11;
+  padding:22px 17px;
+  background:var(--surface);
+  transform:translateX(-105%);
+  transition:transform .28s ease;
+  box-shadow:var(--shadow);
 }
 
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+#sidebar.open {transform:translateX(0)}
+
+.side-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:25px;
 }
 
-.hidden { display: none !important; }
+.side-brand {
+  font-size:20px;
+  font-weight:850;
+}
+
+.side-button {
+  width:100%;
+  padding:14px;
+  margin:5px 0;
+  text-align:left;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--surface);
+  color:var(--text);
+}
+
+.side-note {
+  position:absolute;
+  bottom:25px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* RESPONSIVE */
 
 @media(min-width:700px) {
-  #chat { width: min(850px,100%); margin: auto; }
-  .composer { padding-left: max(12px,calc((100% - 850px)/2)); padding-right: max(12px,calc((100% - 850px)/2)); }
+  #chat {width:min(800px,100%);margin:auto}
+  .bottom {width:min(800px,100%);margin:auto}
+  .welcome {margin-top:7vh}
 }
+
+.hidden {display:none!important}
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">✦</div>
-  <div>
-    <div class="brand">Nova AI</div>
-    <div class="sub">YOUR SMART AI ASSISTANT</div>
+  <button class="icon-button" id="menuButton" aria-label="Open menu">☰</button>
+
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <div class="brand-name">Nova AI</div>
+      <div class="brand-sub">YOUR SMART AI ASSISTANT</div>
+    </div>
   </div>
+
+  <button id="themeButton" aria-label="Toggle theme">☾</button>
+  <div class="avatar">N</div>
 </header>
 
 <div id="status" role="status">Connecting to Nova...</div>
 
 <main id="chat" aria-live="polite">
-  <div class="welcome" id="welcome">
-    <div class="big">✦</div>
-    <h2>Welcome to Nova</h2>
-    <p>Your intelligent AI assistant.<br>
-    Ask anything, share a photo, or talk to Nova.</p>
-  </div>
+
+  <section class="welcome" id="welcome">
+    <div class="hero-logo">✦</div>
+
+    <h1>What's on your <span>mind?</span></h1>
+
+    <p>
+      Welcome to Nova AI.<br>
+      Your smart assistant for ideas, learning,
+      creativity and everyday questions.
+    </p>
+
+    <div class="suggestions">
+
+      <button class="suggestion" data-prompt="Help me come up with creative ideas for a new project.">
+        <span class="emoji">✧</span>
+        <strong>Explore creative ideas</strong>
+        <small>Discover something new</small>
+      </button>
+
+      <button class="suggestion" data-prompt="Teach me something interesting step by step.">
+        <span class="emoji">📚</span>
+        <strong>Learn something</strong>
+        <small>Understand new topics</small>
+      </button>
+
+      <button class="suggestion" data-prompt="Help me write something amazing.">
+        <span class="emoji">✎</span>
+        <strong>Write something</strong>
+        <small>Bring words to life</small>
+      </button>
+
+      <button class="suggestion" data-prompt="Give me some useful technology tips.">
+        <span class="emoji">💡</span>
+        <strong>Discover technology</strong>
+        <small>Useful tips and tricks</small>
+      </button>
+
+    </div>
+  </section>
+
 </main>
 
-<div id="preview">
-  <img id="thumb" alt="Photo preview">
-  <span id="filename">Photo attached</span>
-  <button class="menuBtn" id="removePhoto" type="button">✕ Remove</button>
-</div>
-
 <div id="thinking">
-  <strong>✦ Nova is thinking</strong>
+  <span class="thinking-logo">✦</span>
+  <strong>Nova is thinking</strong>
   <div class="dots"><span></span><span></span><span></span></div>
 </div>
 
-<section class="composer">
+<div id="preview">
+  <img id="thumb" alt="Image preview">
+  <span id="filename">Image attached</span>
+  <button id="removePhoto" type="button">✕</button>
+</div>
 
-  <div id="cameraMenu">
-    <button class="menuBtn" id="takePhoto" type="button">
-      <span>📷</span> Camera
-    </button>
-    <button class="menuBtn" id="choosePhoto" type="button">
-      <span>🖼️</span> Gallery
-    </button>
+<section class="bottom">
+
+  <div class="tabs">
+    <button class="tab active" id="chatTab">Chat</button>
+    <button class="tab" id="creativeTab">Creative</button>
   </div>
 
-  <form id="form" class="tools">
+  <div id="cameraMenu">
+    <button class="menu-option" id="takePhoto">📷 Camera</button>
+    <button class="menu-option" id="choosePhoto">🖼️ Gallery</button>
+  </div>
 
-    <button class="tool" id="camera" type="button" aria-label="Open camera options">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2z"/>
-        <circle cx="12" cy="13" r="3.5"/>
-      </svg>
-    </button>
+  <form class="composer" id="form">
 
-    <input id="message" autocomplete="off"
-      placeholder="Message Nova..." aria-label="Message Nova">
+    <button class="tool" id="camera" type="button" aria-label="Camera and gallery">＋</button>
 
-    <button class="tool" id="mic" type="button" aria-label="Start voice input">
+    <input
+      id="message"
+      autocomplete="off"
+      placeholder="Message Nova..."
+      aria-label="Message Nova"
+    >
+
+    <button class="tool" id="mic" type="button" aria-label="Voice typing">
       <svg viewBox="0 0 24 24">
         <rect x="9" y="2" width="6" height="13" rx="3"/>
         <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>
       </svg>
     </button>
 
-    <button class="tool hidden" id="stopSpeech" type="button" aria-label="Stop Nova speaking">
-      <svg viewBox="0 0 24 24">
-        <rect x="6" y="6" width="12" height="12" rx="2"/>
-      </svg>
+    <button class="tool" id="live" type="button" aria-label="Voice mode">
+      ♫
     </button>
 
-    <button id="send" type="submit" aria-label="Send message">
+    <button id="send" type="submit" aria-label="Send">
       <svg viewBox="0 0 24 24">
         <path d="M22 2 11 13"/>
         <path d="m22 2-7 20-4-9-9-4z"/>
@@ -499,16 +770,34 @@ button:disabled {
   </div>
 
   <div id="voiceHint">
-    🎙 Tap microphone to talk · 📷 Share a photo · ✦ Chat with Nova
+    🎙 Voice · ＋ Photos · ✦ Ask Nova anything
   </div>
 
 </section>
 
-<input class="hidden" id="cameraInput" type="file"
+<input id="cameraInput" class="hidden" type="file"
 accept="image/jpeg,image/png,image/webp,image/gif" capture="environment">
 
-<input class="hidden" id="galleryInput" type="file"
+<input id="galleryInput" class="hidden" type="file"
 accept="image/jpeg,image/png,image/webp,image/gif">
+
+<div id="overlay"></div>
+
+<aside id="sidebar">
+
+  <div class="side-heading">
+    <div class="side-brand">✦ Nova AI</div>
+    <button class="icon-button" id="closeMenu">✕</button>
+  </div>
+
+  <button class="side-button" id="newChat">＋ New chat</button>
+  <button class="side-button" id="historyButton">◷ Chat history</button>
+  <button class="side-button" id="sideTheme">☾ Change appearance</button>
+  <button class="side-button" id="aboutButton">✦ About Nova</button>
+
+  <div class="side-note">Nova AI · Your smart AI assistant</div>
+
+</aside>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -517,28 +806,24 @@ const form = $('form');
 const input = $('message');
 const chat = $('chat');
 
-const messages = [];
-
+let messages = [];
 let photo = null;
 let photoType = null;
 let recognition = null;
 let listening = false;
 let voiceMode = false;
 let sending = false;
+let currentMode = 'Chat';
 
 const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
 
+/* STATUS */
+
 function sayStatus(text) {
   $('status').textContent = text;
 }
-
-function scrollDown() {
-  chat.scrollTop = chat.scrollHeight;
-}
-
-/* CHECK NOVA CONNECTION */
 
 async function checkHealth() {
   try {
@@ -557,357 +842,168 @@ async function checkHealth() {
 
 checkHealth();
 
-/* CHAT MESSAGES */
+/* SIDEBAR */
+
+function openMenu() {
+  $('sidebar').classList.add('open');
+  $('overlay').classList.add('open');
+}
+
+function closeMenu() {
+  $('sidebar').classList.remove('open');
+  $('overlay').classList.remove('open');
+}
+
+$('menuButton').onclick = openMenu;
+$('closeMenu').onclick = closeMenu;
+$('overlay').onclick = closeMenu;
+
+/* THEME */
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+
+  const dark = document.body.classList.contains('dark');
+
+  $('themeButton').textContent = dark ? '☀' : '☾';
+
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute('content', dark ? '#101522' : '#f5f8ff');
+}
+
+$('themeButton').onclick = toggleTheme;
+$('sideTheme').onclick = () => {
+  toggleTheme();
+  closeMenu();
+};
+
+/* NEW CHAT */
+
+function newChat() {
+  messages = [];
+
+  chat.innerHTML = '';
+
+  const welcome = document.createElement('section');
+  welcome.className = 'welcome';
+  welcome.id = 'welcome';
+
+  welcome.innerHTML = `
+    <div class="hero-logo">✦</div>
+    <h1>What's on your <span>mind?</span></h1>
+    <p>Welcome to Nova AI.<br>
+    Your smart assistant for ideas, learning,
+    creativity and everyday questions.</p>
+    <div class="suggestions">
+      <button class="suggestion" data-prompt="Help me come up with creative ideas for a new project.">
+        <span class="emoji">✧</span>
+        <strong>Explore creative ideas</strong>
+        <small>Discover something new</small>
+      </button>
+      <button class="suggestion" data-prompt="Teach me something interesting step by step.">
+        <span class="emoji">📚</span>
+        <strong>Learn something</strong>
+        <small>Understand new topics</small>
+      </button>
+      <button class="suggestion" data-prompt="Help me write something amazing.">
+        <span class="emoji">✎</span>
+        <strong>Write something</strong>
+        <small>Bring words to life</small>
+      </button>
+      <button class="suggestion" data-prompt="Give me some useful technology tips.">
+        <span class="emoji">💡</span>
+        <strong>Discover technology</strong>
+        <small>Useful tips and tricks</small>
+      </button>
+    </div>
+  `;
+
+  chat.appendChild(welcome);
+  clearPhoto();
+  input.value = '';
+  voiceMode = false;
+  closeMenu();
+  stopSpeaking();
+  sayStatus('✦ Nova is connected');
+}
+
+$('newChat').onclick = newChat;
+
+$('historyButton').onclick = () => {
+  closeMenu();
+  alert('Chat history will be available in a future Nova update.');
+};
+
+$('aboutButton').onclick = () => {
+  closeMenu();
+  alert('Nova AI — Your smart AI assistant.');
+};
+
+/* CHAT DISPLAY */
+
+function scrollDown() {
+  chat.scrollTop = chat.scrollHeight;
+}
 
 function addMessage(text, who) {
   $('welcome')?.remove();
 
   const element = document.createElement('div');
   element.className = 'message ' + who;
-  element.textContent = text;
+
+  if (who === 'nova') {
+    const label = document.createElement('div');
+    label.className = 'message-label';
+    label.textContent = '✦ NOVA';
+    element.appendChild(label);
+  }
+
+  const content = document.createElement('div');
+  content.textContent = text;
+  element.appendChild(content);
+
+  if (who === 'nova') {
+    const actions = document.createElement('div');
+    actions.className = 'message-actions';
+
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy';
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = 'Copied!';
+        setTimeout(() => copy.textContent = 'Copy', 1500);
+      } catch {
+        sayStatus('Could not copy this response.');
+      }
+    };
+
+    actions.appendChild(copy);
+    element.appendChild(actions);
+  }
 
   chat.appendChild(element);
   scrollDown();
 
-  return element;
+  return content;
 }
 
-/* CAMERA AND GALLERY */
+/* SUGGESTIONS */
 
-function setPhoto(file) {
-  if (!file) return;
+chat.addEventListener('click', event => {
+  const button = event.target.closest('[data-prompt]');
+  if (!button) return;
 
-  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
-    sayStatus('Please choose a JPEG, PNG, WebP or GIF image.');
-    return;
-  }
-
-  if (file.size > 6 * 1024 * 1024) {
-    sayStatus('Please choose an image smaller than 6 MB.');
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    photo = String(reader.result).split(',')[1];
-    photoType = file.type;
-
-    $('thumb').src = reader.result;
-    $('filename').textContent = file.name || 'Photo attached';
-
-    $('preview').classList.add('show');
-    $('cameraMenu').classList.remove('show');
-
-    sayStatus('Photo ready. Ask Nova about it.');
-  };
-
-  reader.onerror = () => sayStatus('Could not read this image.');
-
-  reader.readAsDataURL(file);
-}
-
-$('camera').onclick = () => {
-  $('cameraMenu').classList.toggle('show');
-};
-
-$('takePhoto').onclick = () => $('cameraInput').click();
-
-$('choosePhoto').onclick = () => $('galleryInput').click();
-
-$('cameraInput').onchange = e => setPhoto(e.target.files[0]);
-
-$('galleryInput').onchange = e => setPhoto(e.target.files[0]);
-
-function clearPhoto() {
-  photo = null;
-  photoType = null;
-
-  $('cameraInput').value = '';
-  $('galleryInput').value = '';
-
-  $('thumb').removeAttribute('src');
-  $('preview').classList.remove('show');
-}
-
-$('removePhoto').onclick = clearPhoto;
-
-/* NOVA VOICE OUTPUT */
-
-function stopSpeaking() {
-  if ('speechSynthesis' in window) {
-    speechSynthesis.cancel();
-  }
-
-  $('stopSpeech').classList.add('hidden');
-}
-
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-
-  speechSynthesis.cancel();
-
-  const clean = String(text)
-    .replace(/```[\s\S]*?```/g, ' code block ')
-    .replace(/[#*_`>\[\]]/g, ' ')
-    .slice(0, 4500);
-
-  const utterance = new SpeechSynthesisUtterance(clean);
-
-  utterance.lang = navigator.language || 'en-US';
-  utterance.rate = 1;
-
-  utterance.onstart = () => {
-    $('stopSpeech').classList.remove('hidden');
-    $('voiceHint').textContent = '🔊 Nova is speaking...';
-  };
-
-  utterance.onend = () => {
-    $('stopSpeech').classList.add('hidden');
-
-    if (voiceMode) {
-      $('voiceHint').textContent = '🎙 Listening for your next message...';
-      startListening();
-    } else {
-      $('voiceHint').textContent = '🎙 Tap microphone to talk · 📷 Share a photo';
-    }
-  };
-
-  utterance.onerror = () => {
-    $('stopSpeech').classList.add('hidden');
-
-    if (voiceMode) startListening();
-  };
-
-  speechSynthesis.speak(utterance);
-}
-
-$('stopSpeech').onclick = stopSpeaking;
-
-/* MICROPHONE */
-
-function startListening() {
-  if (!recognition) {
-    sayStatus('Voice input is not supported. Try Chrome.');
-    return;
-  }
-
-  try {
-    recognition.start();
-  } catch {
-    sayStatus('Microphone is starting...');
-  }
-}
-
-function stopListening() {
-  if (recognition && listening) {
-    recognition.stop();
-  }
-}
-
-function showListening(active) {
-  listening = active;
-
-  $('mic').classList.toggle('active', active);
-  $('wave').classList.toggle('show', active);
-
-  $('voiceHint').textContent = active
-    ? '🔴 Listening... Speak now. Tap microphone to stop.'
-    : '🎙 Tap microphone to talk · 📷 Share a photo';
-}
-
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-
-  recognition.lang = navigator.language || 'en-US';
-  recognition.continuous = false;
-  recognition.interimResults = true;
-
-  recognition.onstart = () => {
-    showListening(true);
-    sayStatus('Listening... speak now.');
-  };
-
-  recognition.onresult = event => {
-    let text = '';
-
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      text += event.results[i][0].transcript;
-    }
-
-    input.value = text;
-  };
-
-  recognition.onerror = event => {
-    voiceMode = false;
-    showListening(false);
-
-    sayStatus(
-      event.error === 'not-allowed'
-        ? 'Please allow microphone access.'
-        : 'Voice input had a problem. Try again.'
-    );
-  };
-
-  recognition.onend = () => {
-    showListening(false);
-
-    if (input.value.trim()) {
-      if (voiceMode) {
-        sendMessage();
-      } else {
-        sayStatus('Voice text ready. Tap Send.');
-      }
-    } else if (voiceMode) {
-      sayStatus('Listening again...');
-      setTimeout(startListening, 350);
-    } else {
-      sayStatus('Voice input stopped.');
-    }
-  };
-
-  $('mic').onclick = () => {
-    if (listening) {
-      voiceMode = false;
-      stopListening();
-    } else {
-      stopSpeaking();
-      voiceMode = true;
-      startListening();
-    }
-  };
-
-} else {
-  $('mic').onclick = () => {
-    sayStatus('Voice input is not supported. Try Chrome.');
-  };
-}
-
-/* SEND MESSAGE TO NOVA */
-
-async function sendMessage() {
-  const text = input.value.trim();
-
-  if ((!text && !photo) || sending) return;
-
-  if (listening) {
-    voiceMode = false;
-    stopListening();
-  }
-
-  stopSpeaking();
-
-  const shown = text || 'Please describe this photo.';
-
-  addMessage(
-    shown + (photo ? '\n📷 Photo attached' : ''),
-    'user'
-  );
-
-  messages.push({
-    role: 'user',
-    content: shown
-  });
-
-  input.value = '';
-
-  sending = true;
-
-  $('send').disabled = true;
-  $('send').classList.add('loading');
-
-  $('camera').disabled = true;
-  $('mic').disabled = true;
-
-  $('thinking').classList.add('show');
-
-  sayStatus('✦ Nova is thinking...');
-
-  const bubble = addMessage('Nova is preparing a response...', 'nova');
-
-  try {
-    const response = await fetch('/api/chat', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        messages: messages,
-        image: photo
-          ? {
-              mimeType: photoType,
-              data: photo
-            }
-          : null
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Nova could not respond.');
-    }
-
-    if (!data.reply) {
-      throw new Error('Nova returned an empty response.');
-    }
-
-    bubble.textContent = data.reply;
-
-    messages.push({
-      role: 'assistant',
-      content: data.reply
-    });
-
-    if (photo) clearPhoto();
-
-    sayStatus('✦ Nova is connected');
-
-    if (voiceMode) {
-      speak(data.reply);
-    }
-
-  } catch (error) {
-    bubble.textContent =
-      error.message || 'Connection problem. Please try again.';
-
-    messages.pop();
-
-    sayStatus('Connection problem');
-
-    voiceMode = false;
-
-  } finally {
-    sending = false;
-
-    $('thinking').classList.remove('show');
-
-    $('send').disabled = false;
-    $('send').classList.remove('loading');
-
-    $('camera').disabled = false;
-    $('mic').disabled = false;
-
-    input.focus();
-    scrollDown();
-
-    if (voiceMode && !speechSynthesis.speaking) {
-      setTimeout(startListening, 400);
-    }
-  }
-}
-
-/* FORM */
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-
-  voiceMode = false;
+  input.value = button.dataset.prompt;
   sendMessage();
 });
 
-</script>
+/* CHAT AND CREATIVE TABS */
 
-</body>
-</html>
+$('chatTab').onclick = () => setMode('Chat');
+$('creativeTab').onclick = () => setMode('Creative');
+
+function setMode(mode) {
+  currentMode = mode;
+
+  $('chatTab').classList.toggle('active', mode 
