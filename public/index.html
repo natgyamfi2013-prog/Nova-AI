@@ -4,330 +4,910 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#090e1c">
 <title>Nova AI</title>
+
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--line:#263650;--accent:#7c8cff;--text:#f4f6ff;--muted:#aab6cc}
-*{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 15% 0%,#26345c 0,transparent 36%),var(--bg);color:var(--text);font-family:system-ui,sans-serif}
-header{padding:13px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);background:#101827}
-.logo{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#6d8cff,#a56bff);font-size:23px}
-.brand{font-weight:800;font-size:18px}.sub{font-size:11px;color:var(--muted)}
-#status{font-size:11px;color:#b9c7e3;padding:7px 14px;border-bottom:1px solid #1d2a40}
-#chat{flex:1;min-height:0;overflow:auto;padding:18px 14px 24px}
-.welcome{text-align:center;margin:9vh auto 0;max-width:330px;color:var(--muted)}
-.welcome .big{font-size:48px;color:#a7b4ff}.welcome h2{color:var(--text)}
-.message{max-width:92%;padding:12px 15px;border-radius:18px;margin:11px 0;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
-.user{margin-left:auto;background:linear-gradient(135deg,#536fe4,#7957c8);border-bottom-right-radius:5px}
-.nova{margin-right:auto;background:#17243a;border:1px solid #2a3a56;border-bottom-left-radius:5px}
-#preview{display:none;align-items:center;gap:10px;padding:9px 12px;background:#142139;border-top:1px solid var(--line)}
-#preview.show{display:flex}
-#thumb{width:48px;height:48px;object-fit:cover;border-radius:10px}
-#filename{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.composer{padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#101827;border-top:1px solid var(--line)}
-.tools{display:flex;align-items:center;gap:8px}
-#message{flex:1;min-width:0;background:#1b2940;border:1px solid #344563;border-radius:22px;padding:13px 15px;color:white;font-size:15px;outline:none}
-#message:focus{border-color:var(--accent)}
-.tool{width:43px;height:43px;flex:0 0 43px;border:1px solid #344563;border-radius:50%;background:#1a2941;color:white;font-size:19px}
-#send{height:43px;padding:0 17px;border:0;border-radius:22px;background:linear-gradient(135deg,#728aff,#9a6bff);color:white;font-weight:700}
-button:disabled{opacity:.5}
-#mic.active{background:#a63858;border-color:#ef7594;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #e45a7725}}
-#cameraMenu{display:none;gap:8px;padding-bottom:9px}
-#cameraMenu.show{display:flex}
-.menuBtn{border:1px solid #344563;border-radius:14px;padding:9px 12px;background:#1b2940;color:white;font-size:13px}
-#thinking{display:none;color:var(--muted);font-size:12px;padding:0 14px 8px}
-#voiceHint{font-size:11px;color:var(--muted);padding:7px 4px 0}
-.hidden{display:none!important}
-@media(min-width:700px){#chat{width:min(850px,100%);margin:auto}}
+:root {
+  color-scheme: dark;
+  --bg: #090e1c;
+  --panel: #111a2d;
+  --accent: #778cff;
+  --purple: #a46bff;
+  --text: #f5f6ff;
+  --muted: #9ba9c4;
+  --border: rgba(145,165,220,.16);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 10% 0%, #263765 0%, transparent 38%),
+    radial-gradient(ellipse at 100% 70%, #211644 0%, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* HEADER */
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  background: rgba(12,19,35,.9);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  z-index: 5;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: linear-gradient(135deg,#698aff,#a15bff);
+  font-size: 26px;
+  box-shadow: 0 0 22px #8870ff55;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: .3px;
+}
+
+.sub {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+}
+
+#status {
+  padding: 9px 16px;
+  font-size: 11px;
+  color: #b9c8ed;
+  background: rgba(15,24,44,.65);
+  border-bottom: 1px solid var(--border);
+}
+
+#status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #56dfa0;
+  box-shadow: 0 0 9px #56dfa0;
+}
+
+/* CHAT */
+
+#chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 15px;
+  scroll-behavior: smooth;
+}
+
+.welcome {
+  text-align: center;
+  margin: 12vh auto 0;
+  max-width: 330px;
+  color: var(--muted);
+}
+
+.welcome .big {
+  font-size: 65px;
+  color: #9b9aff;
+  text-shadow: 0 0 35px #8274ff;
+  animation: float 3s ease-in-out infinite;
+}
+
+.welcome h2 {
+  color: white;
+  font-size: 25px;
+}
+
+.welcome p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@keyframes float {
+  50% { transform: translateY(-9px); }
+}
+
+.message {
+  max-width: 91%;
+  width: fit-content;
+  padding: 13px 16px;
+  border-radius: 19px;
+  margin: 12px 0;
+  line-height: 1.65;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  animation: appear .25s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.user {
+  margin-left: auto;
+  background: linear-gradient(135deg,#536fe4,#8655cf);
+  border-bottom-right-radius: 5px;
+}
+
+.nova {
+  margin-right: auto;
+  background: rgba(25,37,62,.95);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 5px;
+}
+
+/* THINKING ANIMATION */
+
+#thinking {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 17px;
+  font-size: 12px;
+  color: #b9c6ed;
+}
+
+#thinking.show {
+  display: flex;
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9d86ff;
+  animation: bounce .8s infinite alternate;
+}
+
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes bounce {
+  to { transform: translateY(-6px); opacity: .4; }
+}
+
+/* PHOTO PREVIEW */
+
+#preview {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #16233c;
+  border-top: 1px solid var(--border);
+}
+
+#preview.show { display: flex; }
+
+#thumb {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #718bff;
+}
+
+#filename {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* COMPOSER */
+
+.composer {
+  padding: 12px 11px max(12px,env(safe-area-inset-bottom));
+  background: rgba(12,19,35,.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+
+#cameraMenu {
+  display: none;
+  gap: 10px;
+  padding: 0 0 12px;
+}
+
+#cameraMenu.show { display: flex; }
+
+.menuBtn {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 12px;
+  background: #1b2944;
+  color: white;
+  font-size: 13px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+#message {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border-radius: 25px;
+  padding: 0 17px;
+  color: white;
+  background: #1a2740;
+  border: 1px solid #364667;
+  outline: none;
+  font-size: 15px;
+  transition: .2s;
+}
+
+#message:focus {
+  border-color: #8796ff;
+  box-shadow: 0 0 13px #7488ff33;
+}
+
+#message::placeholder { color: #8493b1; }
+
+/* CAMERA AND MIC BUTTONS */
+
+.tool {
+  width: 47px;
+  height: 47px;
+  flex: 0 0 47px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #394a70;
+  background: linear-gradient(145deg,#1e2c48,#121d32);
+  color: white;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.tool:active {
+  transform: scale(.88);
+}
+
+.tool svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#camera:hover {
+  box-shadow: 0 0 15px #738bff55;
+}
+
+#mic.active {
+  background: linear-gradient(135deg,#ff416c,#a91e66);
+  border-color: #ff7296;
+  animation: micPulse 1.2s infinite;
+}
+
+@keyframes micPulse {
+  0%,100% { box-shadow: 0 0 0 0 #ff557755; }
+  50% { box-shadow: 0 0 0 9px #ff557711; }
+}
+
+/* SOUND WAVE */
+
+#wave {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 0 4px;
+}
+
+#wave.show { display: flex; }
+
+#wave span {
+  width: 4px;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(#9c80ff,#5d9dff);
+  animation: wave  .7s infinite ease-in-out alternate;
+}
+
+#wave span:nth-child(2n) { animation-delay: .15s; }
+#wave span:nth-child(3n) { animation-delay: .3s; }
+#wave span:nth-child(4n) { animation-delay: .45s; }
+
+@keyframes wave {
+  to { height: 24px; }
+}
+
+#voiceHint {
+  text-align: center;
+  font-size: 10px;
+  color: #8998b7;
+  padding-top: 9px;
+}
+
+/* SEND BUTTON */
+
+#send {
+  width: 49px;
+  height: 49px;
+  flex: 0 0 49px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(135deg,#668aff,#a05bff);
+  box-shadow: 0 0 16px #826aff88;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+#send:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 25px #9a73ffbb;
+}
+
+#send:active { transform: scale(.9); }
+
+#send svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#send.loading svg {
+  animation: sending .8s linear infinite;
+}
+
+@keyframes sending {
+  to { transform: rotate(360deg); }
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.hidden { display: none !important; }
+
+@media(min-width:700px) {
+  #chat { width: min(850px,100%); margin: auto; }
+  .composer { padding-left: max(12px,calc((100% - 850px)/2)); padding-right: max(12px,calc((100% - 850px)/2)); }
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">✦</div>
-<div>
-<div class="brand">Nova AI</div>
-<div class="sub">YOUR SMART AI ASSISTANT</div>
-</div>
+  <div class="logo">✦</div>
+  <div>
+    <div class="brand">Nova AI</div>
+    <div class="sub">YOUR SMART AI ASSISTANT</div>
+  </div>
 </header>
 
-<div id="status">✦ Connecting to Nova...</div>
+<div id="status" role="status">Connecting to Nova...</div>
 
 <main id="chat" aria-live="polite">
-<div class="welcome" id="welcome">
-<div class="big">✦</div>
-<h2>Welcome to Nova</h2>
-<p>Ask a question, share a photo, or talk to Nova.</p>
-</div>
+  <div class="welcome" id="welcome">
+    <div class="big">✦</div>
+    <h2>Welcome to Nova</h2>
+    <p>Your intelligent AI assistant.<br>
+    Ask anything, share a photo, or talk to Nova.</p>
+  </div>
 </main>
 
 <div id="preview">
-<img id="thumb" alt="Photo preview">
-<span id="filename">Photo attached</span>
-<button class="menuBtn" id="removePhoto" type="button">Remove</button>
+  <img id="thumb" alt="Photo preview">
+  <span id="filename">Photo attached</span>
+  <button class="menuBtn" id="removePhoto" type="button">✕ Remove</button>
 </div>
 
-<div id="thinking">✦ Nova is thinking...</div>
+<div id="thinking">
+  <strong>✦ Nova is thinking</strong>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
 
 <section class="composer">
-<div id="cameraMenu">
-<button class="menuBtn" id="takePhoto" type="button">📷 Take a photo</button>
-<button class="menuBtn" id="choosePhoto" type="button">🖼️ Gallery</button>
-</div>
 
-<form id="form" class="tools">
-<button class="tool" id="camera" type="button">＋</button>
-<input id="message" autocomplete="off" placeholder="Message Nova...">
-<button class="tool" id="mic" type="button">🎙</button>
-<button class="tool hidden" id="stopSpeech" type="button">🔇</button>
-<button id="send" type="submit">Send</button>
-</form>
-<div id="voiceHint">Tap 🎙 to speak. Tap again to stop. 🔇 stops Nova's voice.</div>
+  <div id="cameraMenu">
+    <button class="menuBtn" id="takePhoto" type="button">
+      <span>📷</span> Camera
+    </button>
+    <button class="menuBtn" id="choosePhoto" type="button">
+      <span>🖼️</span> Gallery
+    </button>
+  </div>
+
+  <form id="form" class="tools">
+
+    <button class="tool" id="camera" type="button" aria-label="Open camera options">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2z"/>
+        <circle cx="12" cy="13" r="3.5"/>
+      </svg>
+    </button>
+
+    <input id="message" autocomplete="off"
+      placeholder="Message Nova..." aria-label="Message Nova">
+
+    <button class="tool" id="mic" type="button" aria-label="Start voice input">
+      <svg viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3"/>
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>
+      </svg>
+    </button>
+
+    <button class="tool hidden" id="stopSpeech" type="button" aria-label="Stop Nova speaking">
+      <svg viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+      </svg>
+    </button>
+
+    <button id="send" type="submit" aria-label="Send message">
+      <svg viewBox="0 0 24 24">
+        <path d="M22 2 11 13"/>
+        <path d="m22 2-7 20-4-9-9-4z"/>
+      </svg>
+    </button>
+
+  </form>
+
+  <div id="wave">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
+  <div id="voiceHint">
+    🎙 Tap microphone to talk · 📷 Share a photo · ✦ Chat with Nova
+  </div>
+
 </section>
 
-<input class="hidden" id="cameraInput" type="file" accept="image/*" capture="environment">
-<input class="hidden" id="galleryInput" type="file" accept="image/*">
+<input class="hidden" id="cameraInput" type="file"
+accept="image/jpeg,image/png,image/webp,image/gif" capture="environment">
+
+<input class="hidden" id="galleryInput" type="file"
+accept="image/jpeg,image/png,image/webp,image/gif">
 
 <script>
-const $=id=>document.getElementById(id);
-const form=$('form'),input=$('message'),chat=$('chat');
-const messages=[];
-let photo=null,photoType=null,recognition=null;
-let listening=false,voiceMode=false;
+const $ = id => document.getElementById(id);
 
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const form = $('form');
+const input = $('message');
+const chat = $('chat');
 
-function sayStatus(t){$('status').textContent=t}
-function scrollDown(){chat.scrollTop=chat.scrollHeight}
+const messages = [];
 
-async function checkHealth(){
-try{
-const r=await fetch('/api/health');
-const d=await r.json();
-sayStatus(d.ok&&d.configured?'✦ Nova is connected':'Nova needs its API key configured');
-}catch{sayStatus('Nova connection unavailable')}
+let photo = null;
+let photoType = null;
+let recognition = null;
+let listening = false;
+let voiceMode = false;
+let sending = false;
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+function sayStatus(text) {
+  $('status').textContent = text;
 }
+
+function scrollDown() {
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* CHECK NOVA CONNECTION */
+
+async function checkHealth() {
+  try {
+    const response = await fetch('/api/health');
+    const data = await response.json();
+
+    sayStatus(
+      data.ok && data.configured
+        ? '✦ Nova is connected'
+        : 'Nova needs its API key configured'
+    );
+  } catch {
+    sayStatus('Nova connection unavailable');
+  }
+}
+
 checkHealth();
 
-function addMessage(text,who){
-$('welcome')?.remove();
-const el=document.createElement('div');
-el.className='message '+who;
-el.textContent=text;
-chat.appendChild(el);
-scrollDown();
-return el;
+/* CHAT MESSAGES */
+
+function addMessage(text, who) {
+  $('welcome')?.remove();
+
+  const element = document.createElement('div');
+  element.className = 'message ' + who;
+  element.textContent = text;
+
+  chat.appendChild(element);
+  scrollDown();
+
+  return element;
 }
 
-function setPhoto(file){
-if(!file)return;
-if(!file.type.startsWith('image/')){
-sayStatus('Please select an image.');
-return;
-}
-if(file.size>6*1024*1024){
-sayStatus('Choose an image smaller than 6 MB.');
-return;
-}
-const reader=new FileReader();
-reader.onload=()=>{
-photo=String(reader.result).split(',')[1];
-photoType=file.type;
-$('thumb').src=reader.result;
-$('filename').textContent=file.name||'Photo attached';
-$('preview').classList.add('show');
-$('cameraMenu').classList.remove('show');
-sayStatus('Photo ready. Ask Nova about it.');
-};
-reader.readAsDataURL(file);
-}
+/* CAMERA AND GALLERY */
 
-$('camera').onclick=()=>$('cameraMenu').classList.toggle('show');
-$('takePhoto').onclick=()=>$('cameraInput').click();
-$('choosePhoto').onclick=()=>$('galleryInput').click();
-$('cameraInput').onchange=e=>setPhoto(e.target.files[0]);
-$('galleryInput').onchange=e=>setPhoto(e.target.files[0]);
+function setPhoto(file) {
+  if (!file) return;
 
-function clearPhoto(){
-photo=null;
-photoType=null;
-$('cameraInput').value='';
-$('galleryInput').value='';
-$('thumb').removeAttribute('src');
-$('preview').classList.remove('show');
-}
-$('removePhoto').onclick=clearPhoto;
+  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+    sayStatus('Please choose a JPEG, PNG, WebP or GIF image.');
+    return;
+  }
 
-function stopSpeaking(){
-if('speechSynthesis'in window)window.speechSynthesis.cancel();
-$('stopSpeech').classList.add('hidden');
+  if (file.size > 6 * 1024 * 1024) {
+    sayStatus('Please choose an image smaller than 6 MB.');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    photo = String(reader.result).split(',')[1];
+    photoType = file.type;
+
+    $('thumb').src = reader.result;
+    $('filename').textContent = file.name || 'Photo attached';
+
+    $('preview').classList.add('show');
+    $('cameraMenu').classList.remove('show');
+
+    sayStatus('Photo ready. Ask Nova about it.');
+  };
+
+  reader.onerror = () => sayStatus('Could not read this image.');
+
+  reader.readAsDataURL(file);
 }
 
-function speak(text){
-if(!('speechSynthesis'in window))return;
-speechSynthesis.cancel();
-const clean=String(text)
-.replace(/```[\s\S]*?```/g,' code block ')
-.replace(/[#*_`>\[\]]/g,' ')
-.slice(0,4500);
-
-const utterance=new SpeechSynthesisUtterance(clean);
-utterance.lang=navigator.language||'en-US';
-utterance.rate=1;
-
-utterance.onstart=()=>$('stopSpeech').classList.remove('hidden');
-utterance.onend=()=>{
-$('stopSpeech').classList.add('hidden');
-if(voiceMode)startListening();
-};
-utterance.onerror=()=>{
-$('stopSpeech').classList.add('hidden');
-if(voiceMode)startListening();
-};
-speechSynthesis.speak(utterance);
-}
-
-$('stopSpeech').onclick=stopSpeaking;
-
-function startListening(){
-if(!recognition){
-sayStatus('Voice input is not supported here. Try Chrome.');
-return;
-}
-try{recognition.start()}
-catch(e){sayStatus('Microphone is starting.')}
-}
-
-function stopListening(){
-if(recognition&&listening)recognition.stop();
-}
-
-if(SpeechRecognition){
-recognition=new SpeechRecognition();
-recognition.lang=navigator.language||'en-US';
-recognition.continuous=false;
-recognition.interimResults=true;
-
-recognition.onstart=()=>{
-listening=true;
-$('mic').classList.add('active');
-sayStatus('Listening... speak now.');
+$('camera').onclick = () => {
+  $('cameraMenu').classList.toggle('show');
 };
 
-recognition.onresult=e=>{
-let text='';
-for(let i=e.resultIndex;i<e.results.length;i++){
-text+=e.results[i][0].transcript;
-}
-input.value=text;
-};
+$('takePhoto').onclick = () => $('cameraInput').click();
 
-recognition.onerror=e=>{
-sayStatus(e.error==='not-allowed'
-?'Allow microphone access to use voice.'
-:'Voice input had a problem. Try again.');
-};
+$('choosePhoto').onclick = () => $('galleryInput').click();
 
-recognition.onend=()=>{
-listening=false;
-$('mic').classList.remove('active');
+$('cameraInput').onchange = e => setPhoto(e.target.files[0]);
 
-if(input.value.trim()){
-if(voiceMode)sendMessage();
-else sayStatus('Voice text ready. Tap Send.');
-}else if(voiceMode){
-sayStatus('Listening again...');
-setTimeout(startListening,350);
-}else{
-sayStatus('Voice input stopped.');
-}
-};
+$('galleryInput').onchange = e => setPhoto(e.target.files[0]);
 
-$('mic').onclick=()=>{
-if(listening){
-voiceMode=false;
-stopListening();
-}else{
-stopSpeaking();
-voiceMode=true;
-startListening();
-}
-};
-}else{
-$('mic').onclick=()=>sayStatus('Voice input is not supported. Try Chrome.');
+function clearPhoto() {
+  photo = null;
+  photoType = null;
+
+  $('cameraInput').value = '';
+  $('galleryInput').value = '';
+
+  $('thumb').removeAttribute('src');
+  $('preview').classList.remove('show');
 }
 
-async function sendMessage(){
-const text=input.value.trim();
+$('removePhoto').onclick = clearPhoto;
 
-if((!text&&!photo)||$('send').disabled)return;
+/* NOVA VOICE OUTPUT */
 
-if(listening)stopListening();
-stopSpeaking();
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+  }
 
-const shown=text||'Please describe this photo.';
-addMessage(shown+(photo?'\n📷 Photo attached':''),'user');
-messages.push({role:'user',content:shown});
+  $('stopSpeech').classList.add('hidden');
+}
 
-input.value='';
-$('send').disabled=true;
-$('camera').disabled=true;
-$('mic').disabled=true;
-$('thinking').style.display='block';
-sayStatus('✦ Nova is thinking...');
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
 
-const bubble=addMessage('Thinking...','nova');
+  speechSynthesis.cancel();
 
-try{
-const response=await fetch('/api/chat',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-messages,
-image:photo?{mimeType:photoType,data:photo}:null
-})
+  const clean = String(text)
+    .replace(/```[\s\S]*?```/g, ' code block ')
+    .replace(/[#*_`>\[\]]/g, ' ')
+    .slice(0, 4500);
+
+  const utterance = new SpeechSynthesisUtterance(clean);
+
+  utterance.lang = navigator.language || 'en-US';
+  utterance.rate = 1;
+
+  utterance.onstart = () => {
+    $('stopSpeech').classList.remove('hidden');
+    $('voiceHint').textContent = '🔊 Nova is speaking...';
+  };
+
+  utterance.onend = () => {
+    $('stopSpeech').classList.add('hidden');
+
+    if (voiceMode) {
+      $('voiceHint').textContent = '🎙 Listening for your next message...';
+      startListening();
+    } else {
+      $('voiceHint').textContent = '🎙 Tap microphone to talk · 📷 Share a photo';
+    }
+  };
+
+  utterance.onerror = () => {
+    $('stopSpeech').classList.add('hidden');
+
+    if (voiceMode) startListening();
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+$('stopSpeech').onclick = stopSpeaking;
+
+/* MICROPHONE */
+
+function startListening() {
+  if (!recognition) {
+    sayStatus('Voice input is not supported. Try Chrome.');
+    return;
+  }
+
+  try {
+    recognition.start();
+  } catch {
+    sayStatus('Microphone is starting...');
+  }
+}
+
+function stopListening() {
+  if (recognition && listening) {
+    recognition.stop();
+  }
+}
+
+function showListening(active) {
+  listening = active;
+
+  $('mic').classList.toggle('active', active);
+  $('wave').classList.toggle('show', active);
+
+  $('voiceHint').textContent = active
+    ? '🔴 Listening... Speak now. Tap microphone to stop.'
+    : '🎙 Tap microphone to talk · 📷 Share a photo';
+}
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+
+  recognition.lang = navigator.language || 'en-US';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    showListening(true);
+    sayStatus('Listening... speak now.');
+  };
+
+  recognition.onresult = event => {
+    let text = '';
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      text += event.results[i][0].transcript;
+    }
+
+    input.value = text;
+  };
+
+  recognition.onerror = event => {
+    voiceMode = false;
+    showListening(false);
+
+    sayStatus(
+      event.error === 'not-allowed'
+        ? 'Please allow microphone access.'
+        : 'Voice input had a problem. Try again.'
+    );
+  };
+
+  recognition.onend = () => {
+    showListening(false);
+
+    if (input.value.trim()) {
+      if (voiceMode) {
+        sendMessage();
+      } else {
+        sayStatus('Voice text ready. Tap Send.');
+      }
+    } else if (voiceMode) {
+      sayStatus('Listening again...');
+      setTimeout(startListening, 350);
+    } else {
+      sayStatus('Voice input stopped.');
+    }
+  };
+
+  $('mic').onclick = () => {
+    if (listening) {
+      voiceMode = false;
+      stopListening();
+    } else {
+      stopSpeaking();
+      voiceMode = true;
+      startListening();
+    }
+  };
+
+} else {
+  $('mic').onclick = () => {
+    sayStatus('Voice input is not supported. Try Chrome.');
+  };
+}
+
+/* SEND MESSAGE TO NOVA */
+
+async function sendMessage() {
+  const text = input.value.trim();
+
+  if ((!text && !photo) || sending) return;
+
+  if (listening) {
+    voiceMode = false;
+    stopListening();
+  }
+
+  stopSpeaking();
+
+  const shown = text || 'Please describe this photo.';
+
+  addMessage(
+    shown + (photo ? '\n📷 Photo attached' : ''),
+    'user'
+  );
+
+  messages.push({
+    role: 'user',
+    content: shown
+  });
+
+  input.value = '';
+
+  sending = true;
+
+  $('send').disabled = true;
+  $('send').classList.add('loading');
+
+  $('camera').disabled = true;
+  $('mic').disabled = true;
+
+  $('thinking').classList.add('show');
+
+  sayStatus('✦ Nova is thinking...');
+
+  const bubble = addMessage('Nova is preparing a response...', 'nova');
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+        messages: messages,
+        image: photo
+          ? {
+              mimeType: photoType,
+              data: photo
+            }
+          : null
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Nova could not respond.');
+    }
+
+    if (!data.reply) {
+      throw new Error('Nova returned an empty response.');
+    }
+
+    bubble.textContent = data.reply;
+
+    messages.push({
+      role: 'assistant',
+      content: data.reply
+    });
+
+    if (photo) clearPhoto();
+
+    sayStatus('✦ Nova is connected');
+
+    if (voiceMode) {
+      speak(data.reply);
+    }
+
+  } catch (error) {
+    bubble.textContent =
+      error.message || 'Connection problem. Please try again.';
+
+    messages.pop();
+
+    sayStatus('Connection problem');
+
+    voiceMode = false;
+
+  } finally {
+    sending = false;
+
+    $('thinking').classList.remove('show');
+
+    $('send').disabled = false;
+    $('send').classList.remove('loading');
+
+    $('camera').disabled = false;
+    $('mic').disabled = false;
+
+    input.focus();
+    scrollDown();
+
+    if (voiceMode && !speechSynthesis.speaking) {
+      setTimeout(startListening, 400);
+    }
+  }
+}
+
+/* FORM */
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+
+  voiceMode = false;
+  sendMessage();
 });
 
-const data=await response.json();
-
-if(!response.ok)throw new Error(data.error||'Nova could not respond.');
-if(!data.reply)throw new Error('Nova returned an empty response.');
-
-bubble.textContent=data.reply;
-messages.push({role:'assistant',content:data.reply});
-
-if(photo)clearPhoto();
-
-sayStatus('✦ Nova is connected');
-
-if(voiceMode)speak(data.reply);
-
-}catch(err){
-bubble.textContent=err.message||'Connection problem. Please try again.';
-messages.pop();
-sayStatus('Connection problem');
-if(voiceMode)voiceMode=false;
-
-}finally{
-$('thinking').style.display='none';
-$('send').disabled=false;
-$('camera').disabled=false;
-$('mic').disabled=false;
-input.focus();
-scrollDown();
-
-if(voiceMode&&!speechSynthesis.speaking){
-setTimeout(startListening,400);
-}
-}
-}
-
-form.addEventListener('submit',e=>{
-e.preventDefault();
-voiceMode=false;
-sendMessage();
-});
 </script>
+
 </body>
 </html>
