@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,20 +79,27 @@
       margin: 18px 0 9px;
       font-weight: 700;
     }
+
     .nova h1 { font-size: 1.35em; }
     .nova h2 { font-size: 1.22em; }
     .nova h3, .nova h4 { font-size: 1.08em; }
+
     .nova h1:first-child, .nova h2:first-child,
-    .nova h3:first-child, .nova h4:first-child { margin-top: 0; }
+    .nova h3:first-child, .nova h4:first-child {
+      margin-top: 0;
+    }
 
     .nova strong { color: #fff; font-weight: 700; }
     .nova em { font-style: italic; }
     .nova del { opacity: .8; }
+
     .nova ul, .nova ol {
       margin: 7px 0 14px;
       padding-left: 25px;
     }
+
     .nova li { margin: 5px 0; padding-left: 2px; }
+
     .nova blockquote {
       margin: 12px 0;
       padding: 8px 12px;
@@ -100,6 +108,7 @@
       border-radius: 0 8px 8px 0;
       color: #dbeafe;
     }
+
     .nova pre {
       margin: 12px 0;
       padding: 12px;
@@ -110,11 +119,13 @@
       white-space: pre;
       line-height: 1.5;
     }
+
     .nova pre code {
       padding: 0;
       background: transparent;
       color: #e2e8f0;
     }
+
     .nova code {
       padding: 2px 5px;
       border-radius: 5px;
@@ -123,6 +134,7 @@
       font-family: Consolas, monospace;
       font-size: .92em;
     }
+
     .nova hr {
       border: 0;
       border-top: 1px solid #526176;
@@ -161,6 +173,57 @@
     }
 
     button:disabled { opacity: .6; cursor: wait; }
+
+    .tool-button {
+      min-width: 44px;
+      padding: 0 10px;
+      background: #334155;
+      font-size: 19px;
+    }
+
+    #photoInput { display: none; }
+
+    #attachmentPreview {
+      display: none;
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      background: #142033;
+      color: #dbeafe;
+      font-size: 13px;
+    }
+
+    #attachmentPreview.visible {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #attachmentPreview img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    #removePhoto {
+      margin-left: auto;
+      padding: 7px 10px;
+      background: #475569;
+    }
+
+    #voiceButton.listening { background: #dc2626; }
+
+    @media (max-width: 480px) {
+      form {
+        gap: 6px;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      form input { padding: 12px 10px; }
+      form button { padding: 0 11px; }
+      .tool-button { min-width: 40px; padding: 0 8px; }
+    }
   </style>
 </head>
 
@@ -174,14 +237,43 @@
     </div>
   </main>
 
+  <div id="attachmentPreview" aria-live="polite">
+    <img id="photoThumbnail" alt="Selected photo preview">
+    <span id="photoName">Photo attached</span>
+    <button id="removePhoto" type="button">Remove</button>
+  </div>
+
   <form id="form">
     <input
       id="message"
       placeholder="Ask Nova anything..."
       autocomplete="off"
       aria-label="Message Nova"
-      required
     >
+
+    <input
+      id="photoInput"
+      type="file"
+      accept="image/*"
+      capture="environment"
+    >
+
+    <button
+      id="cameraButton"
+      class="tool-button"
+      type="button"
+      aria-label="Open camera or choose photo"
+      title="Camera / Photo"
+    >📷</button>
+
+    <button
+      id="voiceButton"
+      class="tool-button"
+      type="button"
+      aria-label="Start voice input"
+      title="Voice input"
+    >🎙️</button>
+
     <button id="send" type="submit">Send</button>
   </form>
 
@@ -192,17 +284,152 @@
     const sendButton = document.getElementById('send');
     const status = document.getElementById('status');
 
-    // Keep conversation history during the current session.
+    const photoInput = document.getElementById('photoInput');
+    const cameraButton = document.getElementById('cameraButton');
+    const voiceButton = document.getElementById('voiceButton');
+    const attachmentPreview = document.getElementById('attachmentPreview');
+    const photoThumbnail = document.getElementById('photoThumbnail');
+    const photoName = document.getElementById('photoName');
+    const removePhotoButton = document.getElementById('removePhoto');
+
     const messages = [];
 
-    // Add inline Markdown using DOM nodes only; never interpret AI text as HTML.
+    let selectedPhotoData = null;
+    let selectedPhotoType = null;
+    let recognition = null;
+    let isListening = false;
+
+    // CAMERA AND PHOTO FEATURE
+    cameraButton.addEventListener('click', () => {
+      photoInput.click();
+    });
+
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files && photoInput.files[0];
+
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        status.textContent = 'Please choose an image file.';
+        photoInput.value = '';
+        return;
+      }
+
+      if (file.size > 6 * 1024 * 1024) {
+        status.textContent = 'Please choose an image smaller than 6 MB.';
+        photoInput.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        selectedPhotoData = String(reader.result).split(',')[1] || '';
+        selectedPhotoType = file.type || 'image/jpeg';
+
+        photoThumbnail.src = reader.result;
+        photoName.textContent = file.name || 'Photo attached';
+
+        attachmentPreview.classList.add('visible');
+        status.textContent = 'Photo attached. Ask Nova about it.';
+      };
+
+      reader.onerror = () => {
+        status.textContent = 'Could not read the photo. Try again.';
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    function clearPhoto() {
+      selectedPhotoData = null;
+      selectedPhotoType = null;
+      photoInput.value = '';
+      photoThumbnail.removeAttribute('src');
+      attachmentPreview.classList.remove('visible');
+    }
+
+    removePhotoButton.addEventListener('click', clearPhoto);
+
+    // VOICE INPUT FEATURE
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language || 'en-US';
+
+      recognition.onstart = () => {
+        isListening = true;
+        voiceButton.classList.add('listening');
+        voiceButton.textContent = '⏹️';
+        status.textContent = 'Listening... speak now.';
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+
+        input.value = transcript;
+      };
+
+      recognition.onerror = (event) => {
+        status.textContent = event.error === 'not-allowed'
+          ? 'Please allow microphone access in your browser.'
+          : 'Voice input failed. Please try again or type.';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        voiceButton.classList.remove('listening');
+        voiceButton.textContent = '🎙️';
+
+        if (input.value.trim()) {
+          status.textContent = 'Voice text ready. Tap Send.';
+        } else {
+          status.textContent = 'Voice input stopped.';
+        }
+      };
+
+      voiceButton.addEventListener('click', () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (error) {
+            status.textContent = 'Voice input is starting. Please wait.';
+          }
+        }
+      });
+
+    } else {
+      voiceButton.addEventListener('click', () => {
+        status.textContent =
+          'Voice input is not supported here. Try Chrome on Android.';
+      });
+    }
+
+    // MARKDOWN RENDERING
     function appendInlineMarkdown(parent, source) {
-      const pattern = /(\*\*[\s\S]+?\*\*|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*)/g;
+      const pattern =
+        /(\*\*[\s\S]+?\*\*|~~[\s\S]+?~~|`[^`\n]+`|\*[^*\n]+\*)/g;
+
       let cursor = 0;
       let match;
 
       while ((match = pattern.exec(source)) !== null) {
-        parent.appendChild(document.createTextNode(source.slice(cursor, match.index)));
+        parent.appendChild(
+          document.createTextNode(source.slice(cursor, match.index))
+        );
+
         const token = match[0];
         let element;
 
@@ -224,68 +451,86 @@
         cursor = match.index + token.length;
       }
 
-      parent.appendChild(document.createTextNode(source.slice(cursor)));
+      parent.appendChild(
+        document.createTextNode(source.slice(cursor))
+      );
     }
 
-    // Render common Markdown blocks: headings, paragraphs, lists, quotes and code.
     function renderMarkdown(container, markdown) {
       container.replaceChildren();
 
-      const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+      const lines = String(markdown || '')
+        .replace(/\r\n?/g, '\n')
+        .split('\n');
+
       let i = 0;
 
       while (i < lines.length) {
-        const line = lines[i];
-        const trimmed = line.trim();
+        const trimmed = lines[i].trim();
 
         if (!trimmed) {
-          i += 1;
+          i++;
           continue;
         }
 
-        // Fenced code block
         if (trimmed.startsWith('```')) {
-          i += 1;
+          i++;
+
           const codeLines = [];
-          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+
+          while (
+            i < lines.length &&
+            !lines[i].trim().startsWith('```')
+          ) {
             codeLines.push(lines[i]);
-            i += 1;
+            i++;
           }
-          if (i < lines.length) i += 1;
+
+          if (i < lines.length) i++;
 
           const pre = document.createElement('pre');
           const code = document.createElement('code');
+
           code.textContent = codeLines.join('\n');
           pre.appendChild(code);
           container.appendChild(pre);
           continue;
         }
 
-        // Horizontal rule
         if (/^(\*\s*){3,}$|^(-\s*){3,}$|^(_\s*){3,}$/.test(trimmed)) {
           container.appendChild(document.createElement('hr'));
-          i += 1;
+          i++;
           continue;
         }
 
-        // Headings
         const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
+
         if (heading) {
-          const h = document.createElement('h' + heading[1].length);
-          appendInlineMarkdown(h, heading[2].replace(/\s+#+\s*$/, ''));
+          const h = document.createElement(
+            'h' + heading[1].length
+          );
+
+          appendInlineMarkdown(
+            h,
+            heading[2].replace(/\s+#+\s*$/, '')
+          );
+
           container.appendChild(h);
-          i += 1;
+          i++;
           continue;
         }
 
-        // Consecutive unordered or ordered list items
         const unordered = trimmed.match(/^[-*+]\s+(.+)$/);
         const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
         if (unordered || ordered) {
-          const list = document.createElement(ordered ? 'ol' : 'ul');
+          const list = document.createElement(
+            ordered ? 'ol' : 'ul'
+          );
 
           while (i < lines.length) {
             const current = lines[i].trim();
+
             const itemMatch = ordered
               ? current.match(/^\d+[.)]\s+(.+)$/)
               : current.match(/^[-*+]\s+(.+)$/);
@@ -295,48 +540,67 @@
             const li = document.createElement('li');
             appendInlineMarkdown(li, itemMatch[1]);
             list.appendChild(li);
-            i += 1;
+            i++;
           }
 
           container.appendChild(list);
           continue;
         }
 
-        // Consecutive blockquote lines
         if (trimmed.startsWith('>')) {
           const quote = document.createElement('blockquote');
-          while (i < lines.length && lines[i].trim().startsWith('>')) {
-            const quoteLine = lines[i].trim().replace(/^>\s?/, '');
+
+          while (
+            i < lines.length &&
+            lines[i].trim().startsWith('>')
+          ) {
             const p = document.createElement('p');
-            appendInlineMarkdown(p, quoteLine);
+
+            appendInlineMarkdown(
+              p,
+              lines[i].trim().replace(/^>\s?/, '')
+            );
+
             quote.appendChild(p);
-            i += 1;
+            i++;
           }
+
           container.appendChild(quote);
           continue;
         }
 
-        // Regular paragraph; preserve single line breaks.
         const paragraph = document.createElement('p');
-        while (i < lines.length && lines[i].trim()) {
-          if (i > 0 && (
-            /^#{1,4}\s+/.test(lines[i].trim()) ||
-            /^[-*+]\s+/.test(lines[i].trim()) ||
-            /^\d+[.)]\s+/.test(lines[i].trim()) ||
-            lines[i].trim().startsWith('>') ||
-            lines[i].trim().startsWith('```')
-          )) break;
 
-          if (paragraph.childNodes.length) paragraph.appendChild(document.createElement('br'));
-          appendInlineMarkdown(paragraph, lines[i].trim());
-          i += 1;
+        while (i < lines.length && lines[i].trim()) {
+          const current = lines[i].trim();
+
+          if (
+            /^#{1,4}\s+/.test(current) ||
+            /^[-*+]\s+/.test(current) ||
+            /^\d+[.)]\s+/.test(current) ||
+            current.startsWith('>') ||
+            current.startsWith('```')
+          ) {
+            break;
+          }
+
+          if (paragraph.childNodes.length) {
+            paragraph.appendChild(document.createElement('br'));
+          }
+
+          appendInlineMarkdown(paragraph, current);
+          i++;
         }
-        if (paragraph.childNodes.length) container.appendChild(paragraph);
+
+        if (paragraph.childNodes.length) {
+          container.appendChild(paragraph);
+        }
       }
     }
 
     function addMessage(text, type) {
       const div = document.createElement('div');
+
       div.className = 'message ' + type;
 
       if (type === 'nova') {
@@ -347,25 +611,47 @@
 
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
+
       return div;
     }
 
+    // SEND MESSAGE TO NOVA
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
       const message = input.value.trim();
-      if (!message || sendButton.disabled) return;
 
-      addMessage(message, 'user');
+      if (
+        (!message && !selectedPhotoData) ||
+        sendButton.disabled
+      ) {
+        return;
+      }
 
-      // Add the user's message to conversation history.
+      if (isListening && recognition) {
+        recognition.stop();
+      }
+
+      const displayMessage =
+        message || 'Please describe this photo.';
+
+      addMessage(
+        selectedPhotoData
+          ? displayMessage + '\n📷 Photo attached'
+          : displayMessage,
+        'user'
+      );
+
       messages.push({
         role: 'user',
-        content: message
+        content: displayMessage
       });
 
       input.value = '';
       sendButton.disabled = true;
+      cameraButton.disabled = true;
+      voiceButton.disabled = true;
+
       status.textContent = 'Nova is thinking...';
 
       const loading = addMessage('Thinking...', 'nova');
@@ -373,40 +659,61 @@
       try {
         const response = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          // Keep the existing request format expected by the backend.
-          body: JSON.stringify({ messages: messages })
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+            messages: messages,
+
+            image: selectedPhotoData
+              ? {
+                  mimeType: selectedPhotoType,
+                  data: selectedPhotoData
+                }
+              : null
+          })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || 'Nova could not respond. Please try again.');
+          throw new Error(
+            data.error ||
+            'Nova could not respond. Please try again.'
+          );
         }
 
         if (!data.reply) {
           throw new Error('Nova returned an empty response.');
         }
 
-        // Display the reply with formatted Markdown.
         renderMarkdown(loading, data.reply);
 
-        // Save Nova's original answer for the next conversation turn.
         messages.push({
           role: 'assistant',
           content: data.reply
         });
 
+        if (selectedPhotoData) {
+          clearPhoto();
+        }
+
         status.textContent = '✦ Nova is connected';
 
       } catch (error) {
-        loading.textContent = error.message || 'Connection error. Please try again.';
-        // Remove the failed user message from history.
+        loading.textContent =
+          error.message ||
+          'Connection error. Please try again.';
+
         messages.pop();
         status.textContent = 'Connection problem';
 
       } finally {
         sendButton.disabled = false;
+        cameraButton.disabled = false;
+        voiceButton.disabled = false;
+
         input.focus();
         chat.scrollTop = chat.scrollHeight;
       }
