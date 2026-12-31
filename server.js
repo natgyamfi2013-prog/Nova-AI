@@ -173,6 +173,12 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+app.get('/.well-known/assetlinks.json', (_req, res) => {
+  res.sendFile(
+    path.join(__dirname, '.well-known', 'assetlinks.json')
+  );
+});
+
 app.get('*', (_req, res) => {
   res.sendFile(path.join(publicDirectory, 'index.html'));
 });
