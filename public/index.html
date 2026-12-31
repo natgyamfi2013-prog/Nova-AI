@@ -1006,4 +1006,356 @@ $('creativeTab').onclick = () => setMode('Creative');
 function setMode(mode) {
   currentMode = mode;
 
-  $('chatTab').classList.toggle('active', mode 
+  $('chatTab').classList.toggle('active', mode=== 'Creative');
+
+input.placeholder = mode === 'Chat'
+  ? 'Message Nova...'
+  : 'What would you like to create?';
+
+input.focus();
+}
+
+/* CAMERA */
+
+function setPhoto(file) {
+  if (!file) return;
+
+  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+    sayStatus('Please choose a supported image.');
+    return;
+  }
+
+  if (file.size > 6 * 1024 * 1024) {
+    sayStatus('Please choose an image smaller than 6 MB.');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    photo = String(reader.result).split(',')[1];
+    photoType = file.type;
+
+    $('thumb').src = reader.result;
+    $('filename').textContent = file.name || 'Image attached';
+
+    $('preview').classList.add('show');
+    $('cameraMenu').classList.remove('show');
+
+    sayStatus('Image ready. Ask Nova about it.');
+  };
+
+  reader.onerror = () => sayStatus('Could not read this image.');
+
+  reader.readAsDataURL(file);
+}
+
+$('camera').onclick = () => {
+  $('cameraMenu').classList.toggle('show');
+};
+
+$('takePhoto').onclick = () => $('cameraInput').click();
+$('choosePhoto').onclick = () => $('galleryInput').click();
+
+$('cameraInput').onchange = event => setPhoto(event.target.files[0]);
+$('galleryInput').onchange = event => setPhoto(event.target.files[0]);
+
+function clearPhoto() {
+  photo = null;
+  photoType = null;
+
+  $('cameraInput').value = '';
+  $('galleryInput').value = '';
+
+  $('thumb').removeAttribute('src');
+  $('preview').classList.remove('show');
+}
+
+$('removePhoto').onclick = clearPhoto;
+
+/* SPEECH OUTPUT */
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+  }
+
+  $('voiceHint').textContent =
+    '🎙 Voice · ＋ Photos · ✦ Ask Nova anything';
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+
+  speechSynthesis.cancel();
+
+  const clean = String(text)
+    .replace(/```[\s\S]*?```/g, ' code block ')
+    .replace(/[#*_`>\[\]]/g, ' ')
+    .slice(0, 4500);
+
+  const utterance = new SpeechSynthesisUtterance(clean);
+
+  utterance.lang = navigator.language || 'en-US';
+  utterance.rate = 1;
+
+  utterance.onstart = () => {
+    $('voiceHint').textContent = '🔊 Nova is speaking...';
+  };
+
+  utterance.onend = () => {
+    if (voiceMode) {
+      $('voiceHint').textContent = '🎙 Listening for your next message...';
+      startListening();
+    } else {
+      $('voiceHint').textContent =
+        '🎙 Voice · ＋ Photos · ✦ Ask Nova anything';
+    }
+  };
+
+  utterance.onerror = () => {
+    if (voiceMode) voiceMode = false;
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+/* MICROPHONE */
+
+function showListening(active) {
+  listening = active;
+
+  $('mic').classList.toggle('active', active);
+  $('live').classList.toggle('active', active);
+  $('wave').classList.toggle('show', active);
+
+  $('voiceHint').textContent = active
+    ? '🔴 Listening... Speak now.'
+    : '🎙 Voice · ＋ Photos · ✦ Ask Nova anything';
+}
+
+function startListening() {
+  if (!recognition) {
+    voiceMode = false;
+    sayStatus('Voice input is not supported on this browser.');
+    return;
+  }
+
+  try {
+    recognition.start();
+  } catch {
+    sayStatus('Microphone is starting...');
+  }
+}
+
+function stopListening() {
+  if (recognition && listening) {
+    recognition.stop();
+  }
+}
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+
+  recognition.lang = navigator.language || 'en-US';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    showListening(true);
+    sayStatus('Listening... speak now.');
+  };
+
+  recognition.onresult = event => {
+    let text = '';
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      text += event.results[i][0].transcript;
+    }
+
+    input.value = text;
+  };
+
+  recognition.onerror = event => {
+    voiceMode = false;
+    showListening(false);
+
+    sayStatus(
+      event.error === 'not-allowed'
+        ? 'Please allow microphone access.'
+        : 'Voice input had a problem. Try again.'
+    );
+  };
+
+  recognition.onend = () => {
+    showListening(false);
+
+    if (input.value.trim()) {
+      if (voiceMode) {
+        sendMessage();
+      } else {
+        sayStatus('Voice text ready. Tap Send.');
+      }
+    } else if (voiceMode) {
+      setTimeout(() => {
+        if (voiceMode && !sending) startListening();
+      }, 500);
+    }
+  };
+
+  $('mic').onclick = () => {
+    if (listening) {
+      voiceMode = false;
+      stopListening();
+    } else {
+      stopSpeaking();
+      voiceMode = false;
+      startListening();
+    }
+  };
+
+  $('live').onclick = () => {
+    if (voiceMode) {
+      voiceMode = false;
+      stopListening();
+      stopSpeaking();
+      showListening(false);
+    } else {
+      voiceMode = true;
+      stopSpeaking();
+      startListening();
+    }
+  };
+
+} else {
+  $('mic').onclick = () =>
+    sayStatus('Voice input is not supported. Try a compatible browser.');
+
+  $('live').onclick = () =>
+    sayStatus('Voice input is not supported. Try a compatible browser.');
+}
+
+/* SEND TO NOVA */
+
+async function sendMessage() {
+  const text = input.value.trim();
+
+  if ((!text && !photo) || sending) return;
+
+  if (listening) {
+    stopListening();
+  }
+
+  stopSpeaking();
+
+  const shown = text || 'Please describe this image.';
+
+  addMessage(
+    shown + (photo ? '\n📷 Image attached' : ''),
+    'user'
+  );
+
+  messages.push({
+    role:'user',
+    content:shown
+  });
+
+  input.value = '';
+
+  const imageForRequest = photo
+    ? {mimeType:photoType,data:photo}
+    : null;
+
+  sending = true;
+
+  $('send').disabled = true;
+  $('send').classList.add('loading');
+  $('camera').disabled = true;
+  $('mic').disabled = true;
+  $('live').disabled = true;
+
+  $('thinking').classList.add('show');
+  sayStatus('✦ Nova is thinking...');
+
+  const bubble = addMessage('Preparing a response...', 'nova');
+
+  try {
+    const response = await fetch('/api/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+
+      body:JSON.stringify({
+        messages:messages,
+        image:imageForRequest
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Nova could not respond.');
+    }
+
+    if (!data.reply) {
+      throw new Error('Nova returned an empty response.');
+    }
+
+    bubble.textContent = data.reply;
+
+    messages.push({
+      role:'assistant',
+      content:data.reply
+    });
+
+    if (imageForRequest) clearPhoto();
+
+    sayStatus('✦ Nova is connected');
+
+    if (voiceMode) {
+      speak(data.reply);
+    }
+
+  } catch (error) {
+    bubble.textContent =
+      error.message || 'Connection problem. Please try again.';
+
+    messages.pop();
+    voiceMode = false;
+
+    sayStatus('Connection problem');
+
+  } finally {
+    sending = false;
+
+    $('thinking').classList.remove('show');
+
+    $('send').disabled = false;
+    $('send').classList.remove('loading');
+
+    $('camera').disabled = false;
+    $('mic').disabled = false;
+    $('live').disabled = false;
+
+    scrollDown();
+    input.focus();
+
+    if (voiceMode && !speechSynthesis.speaking) {
+      setTimeout(() => {
+        if (voiceMode && !sending) startListening();
+      }, 500);
+    }
+  }
+}
+
+/* FORM */
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  voiceMode = false;
+  sendMessage();
+});
+
+</script>
+
+</body>
+</html>
