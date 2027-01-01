@@ -9,9 +9,10 @@ const publicDirectory = path.join(__dirname, 'public');
 
 app.disable('x-powered-by');
 
+// Allow JSON requests, including image uploads
 app.use(express.json({ limit: '12mb' }));
 
-// Check that Nova's Gemini connection is configured
+// Health check
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -20,7 +21,7 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Serve Android Digital Asset Links if the file exists
+// Android Digital Asset Links
 app.get('/.well-known/assetlinks.json', (_req, res) => {
   const assetLinksFile = path.join(
     publicDirectory,
@@ -28,23 +29,24 @@ app.get('/.well-known/assetlinks.json', (_req, res) => {
     'assetlinks.json'
   );
 
-  if (fs.existsSync(assetLinksFile)) {
-    return res.sendFile(assetLinksFile);
+  if (!fs.existsSync(assetLinksFile)) {
+    return res.status(404).json({
+      error: 'Asset Links file not found'
+    });
   }
 
-  return res.status(404).json({
-    error: 'Asset Links file not found'
-  });
+  res.type('application/json');
+  return res.sendFile(assetLinksFile);
 });
 
-// Chat endpoint
+// Nova AI chat endpoint
 app.post('/api/chat', async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        error: 'Nova AI is not configured. Please add the Gemini API key.'
+        error: 'Nova AI is not configured. Please add your Gemini API key.'
       });
     }
 
@@ -57,8 +59,18 @@ app.post('/api/chat', async (req, res) => {
       });
     }
 
-    // Convert chat history into Gemini format
-    const contents = messages.map((message) => {
+    if (messages.length > 50) {
+      return res.status(400).json({
+        error: 'Chat history is too long. Please start a new chat.'
+      });
+    }
+
+    // Convert messages into Gemini format
+    const contents = [];
+
+    for (const message of messages) {
+      if (!message || typeof message !== 'object') continue;
+
       const role =
         message.role === 'assistant' || message.role === 'model'
           ? 'model'
@@ -71,13 +83,13 @@ app.post('/api/chat', async (req, res) => {
             ? message.text
             : '';
 
-      return {
+      if (!content.trim()) continue;
+
+      contents.push({
         role,
-        parts: [{ text: content }]
-      };
-    }).filter((message) =>
-      message.parts[0].text.trim().length > 0
-    );
+        parts: [{ text: content.trim() }]
+      });
+    }
 
     if (contents.length === 0) {
       return res.status(400).json({
@@ -85,18 +97,19 @@ app.post('/api/chat', async (req, res) => {
       });
     }
 
-    // Add Nova's instructions to the conversation
+    // Nova's personality and instructions
     const systemInstruction = {
       parts: [{
         text:
           'You are Nova AI, a helpful, friendly and intelligent AI assistant. ' +
-          'Answer clearly and accurately. Be respectful and explain things ' +
-          'in a simple way when needed. When users send images, carefully ' +
-          'analyze the image and answer their questions about it.'
+          'Answer clearly, accurately and naturally. ' +
+          'Be respectful and explain complicated topics simply. ' +
+          'When users send images, carefully analyze them and answer ' +
+          'questions about what is visible. Never invent information.'
       }]
     };
 
-    // Attach an image to the latest user message
+    // Image processing
     if (image) {
       const allowedTypes = [
         'image/jpeg',
@@ -106,6 +119,7 @@ app.post('/api/chat', async (req, res) => {
       ];
 
       if (
+        typeof image.mimeType !== 'string' ||
         !allowedTypes.includes(image.mimeType) ||
         typeof image.data !== 'string'
       ) {
@@ -119,6 +133,15 @@ app.post('/api/chat', async (req, res) => {
         ''
       );
 
+      if (
+        !base64Data ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(base64Data)
+      ) {
+        return res.status(400).json({
+          error: 'Invalid image data.'
+        });
+      }
+
       const imageBuffer = Buffer.from(base64Data, 'base64');
 
       if (
@@ -126,13 +149,13 @@ app.post('/api/chat', async (req, res) => {
         imageBuffer.length > 7 * 1024 * 1024
       ) {
         return res.status(400).json({
-          error: 'The image is empty or too large. Please use an image under 7MB.'
+          error: 'Image is too large. Please use an image under 7MB.'
         });
       }
 
       const lastUserMessage = [...contents]
         .reverse()
-        .find((message) => message.role === 'user');
+        .find(message => message.role === 'user');
 
       if (lastUserMessage) {
         lastUserMessage.parts.push({
@@ -144,32 +167,47 @@ app.post('/api/chat', async (req, res) => {
       }
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    // Gemini model
+    const model =
+      process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          system_instruction: systemInstruction,
-          contents,
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 2048
-          }
-        })
-      }
-    );
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
+
+    let response;
+
+    try {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            system_instruction: systemInstruction,
+            contents,
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 2048
+            }
+          })
+        }
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('Gemini API error:', data);
+      console.error(
+        'Gemini API error:',
+        data?.error?.message || response.status
+      );
 
-      return res.status(response.status).json({
+      return res.status(502).json({
         error:
           data?.error?.message ||
           'Nova could not connect to Gemini. Please try again.'
@@ -177,7 +215,7 @@ app.post('/api/chat', async (req, res) => {
     }
 
     const reply = data?.candidates?.[0]?.content?.parts
-      ?.map((part) => part.text || '')
+      ?.map(part => part.text || '')
       .join('')
       .trim();
 
@@ -190,21 +228,24 @@ app.post('/api/chat', async (req, res) => {
     return res.json({ reply });
 
   } catch (error) {
-    console.error('Nova server error:', error);
+    console.error('Nova server error:', error.message);
 
     return res.status(500).json({
-      error: 'Something went wrong. Please try again.'
+      error: error.name === 'AbortError'
+        ? 'Nova took too long to respond. Please try again.'
+        : 'Something went wrong. Please try again.'
     });
   }
 });
 
-// Serve Nova's frontend
+// Serve frontend files
 app.use(express.static(publicDirectory));
 
 app.get('*', (_req, res) => {
   res.sendFile(path.join(publicDirectory, 'index.html'));
 });
 
+// Start server
 app.listen(port, () => {
   console.log(`Nova AI running on port ${port}`);
 });
