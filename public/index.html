@@ -3,1359 +3,1322 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f8ff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101323">
 <title>Nova AI</title>
 
 <style>
 :root {
-  --bg:#f6f8fc;
-  --surface:#ffffff;
-  --text:#171b27;
-  --muted:#778196;
-  --line:#e7eaf2;
-  --blue:#5c8df6;
-  --purple:#9875f5;
-  --soft:#eaf2ff;
-  --shadow:0 8px 30px rgba(50,75,130,.09);
+  --bg: #101323;
+  --panel: rgba(28, 33, 55, .88);
+  --panel2: #202640;
+  --text: #f7f8ff;
+  --muted: #9da7c3;
+  --accent: #8b75ff;
+  --accent2: #40c9ff;
+  --border: rgba(255,255,255,.09);
+  --user: linear-gradient(135deg,#7662ff,#4c8dff);
+  --shadow: 0 12px 40px rgba(0,0,0,.22);
 }
 
-* {box-sizing:border-box}
+body.light {
+  --bg: #f3f5fc;
+  --panel: rgba(255,255,255,.92);
+  --panel2: #edf0fa;
+  --text: #20243a;
+  --muted: #707891;
+  --border: rgba(40,50,90,.12);
+  --shadow: 0 12px 40px rgba(30,40,80,.09);
+}
+
+* {
+  box-sizing: border-box;
+}
 
 body {
-  margin:0;
-  height:100dvh;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  font-family:Inter,system-ui,-apple-system,sans-serif;
-  color:var(--text);
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
   background:
-    radial-gradient(ellipse at 5% 95%,#dcecff 0%,transparent 38%),
-    radial-gradient(ellipse at 95% 90%,#e6e0ff 0%,transparent 35%),
+    radial-gradient(circle at 15% 10%,rgba(105,86,255,.16),transparent 35%),
+    radial-gradient(circle at 85% 80%,rgba(38,188,255,.12),transparent 35%),
     var(--bg);
-  transition:background .3s,color .3s;
+  color: var(--text);
+  height: 100dvh;
+  overflow: hidden;
+  transition: background .3s,color .3s;
 }
 
-body.dark {
-  --bg:#101522;
-  --surface:#1a2233;
-  --text:#f4f6ff;
-  --muted:#a0abc1;
-  --line:#303a50;
-  --soft:#263653;
-  --shadow:0 8px 30px rgba(0,0,0,.2);
-  background:
-    radial-gradient(ellipse at 5% 95%,#24395e 0%,transparent 38%),
-    radial-gradient(ellipse at 95% 90%,#342650 0%,transparent 35%),
-    var(--bg);
+button, textarea {
+  font: inherit;
 }
 
-button {font:inherit;cursor:pointer}
-button:disabled {opacity:.5;cursor:not-allowed}
+button {
+  cursor: pointer;
+  color: inherit;
+}
 
-/* HEADER */
+.app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1100px;
+  margin: auto;
+  position: relative;
+}
 
 header {
-  height:68px;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:0 17px;
-  background:color-mix(in srgb,var(--surface) 88%,transparent);
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(20px);
-  z-index:5;
+  height: 70px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  z-index: 5;
 }
-
-.icon-button {
-  width:42px;
-  height:42px;
-  border:0;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  color:var(--text);
-  background:transparent;
-  font-size:23px;
-}
-
-.icon-button:active {background:var(--soft)}
 
 .brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  flex:1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
 }
 
 .logo {
-  width:42px;
-  height:42px;
-  display:grid;
-  place-items:center;
-  border-radius:15px;
-  color:white;
-  font-size:27px;
-  background:linear-gradient(135deg,#5d9bff,#a16af4);
-  box-shadow:0 5px 17px #7894f566;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  font-size: 23px;
+  background: linear-gradient(135deg,#816aff,#34caff);
+  box-shadow: 0 5px 20px rgba(115,95,255,.3);
 }
 
-.brand-name {
-  font-size:19px;
-  font-weight:800;
-  letter-spacing:-.5px;
+.brand h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -.5px;
 }
 
-.brand-sub {
-  font-size:9px;
-  letter-spacing:1.5px;
-  color:var(--muted);
-  margin-top:2px;
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-top: 2px;
 }
 
-#themeButton {
-  width:39px;
-  height:39px;
-  border:1px solid var(--line);
-  border-radius:50%;
-  color:var(--text);
-  background:var(--surface);
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
 }
 
-.avatar {
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  color:white;
-  font-weight:700;
-  background:linear-gradient(135deg,#719dff,#9c71e8);
+.icon-btn {
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  border-radius: 13px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  transition: .2s;
 }
 
-/* CONNECTION */
-
-#status {
-  flex-shrink:0;
-  padding:9px 19px;
-  font-size:11px;
-  color:var(--muted);
+.icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
 }
 
-#status:before {
-  content:"";
-  display:inline-block;
-  width:7px;
-  height:7px;
-  margin-right:7px;
-  border-radius:50%;
-  background:#29c58a;
-  box-shadow:0 0 8px #29c58a88;
+.connection {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* CHAT AREA */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #28d99a;
+  box-shadow: 0 0 10px #28d99a;
+}
 
-#chat {
-  flex:1;
-  min-height:0;
-  overflow-y:auto;
-  padding:15px 17px 25px;
-  scroll-behavior:smooth;
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 25px 18px 15px;
+  scroll-behavior: smooth;
 }
 
 .welcome {
-  max-width:440px;
-  margin:8vh auto 25px;
-  text-align:center;
-  animation:fadeIn .6s ease;
+  max-width: 650px;
+  margin: 9vh auto 35px;
+  text-align: center;
 }
 
-@keyframes fadeIn {
-  from {opacity:0;transform:translateY(12px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.hero-logo {
-  width:75px;
-  height:75px;
-  display:grid;
-  place-items:center;
-  margin:0 auto 22px;
-  border-radius:25px;
-  color:white;
-  font-size:48px;
-  background:linear-gradient(135deg,#5a9cff,#a36af1);
-  box-shadow:0 12px 35px #7996f455;
-  animation:float 3s ease-in-out infinite;
+.welcome-logo {
+  width: 76px;
+  height: 76px;
+  margin: auto auto 20px;
+  border-radius: 25px;
+  display: grid;
+  place-items: center;
+  font-size: 39px;
+  background: linear-gradient(135deg,#8069ff,#35caff);
+  box-shadow: 0 12px 45px rgba(115,95,255,.3);
+  animation: float 3s ease-in-out infinite;
 }
 
 @keyframes float {
-  50% {transform:translateY(-7px)}
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
 }
 
 .welcome h1 {
-  font-size:clamp(27px,7vw,38px);
-  line-height:1.2;
-  margin:0 0 12px;
-  letter-spacing:-1.4px;
+  font-size: clamp(27px,5vw,42px);
+  margin: 0 0 10px;
+  letter-spacing: -1.5px;
 }
 
-.welcome h1 span {
-  background:linear-gradient(100deg,#5596ff,#a16be9);
-  color:transparent;
-  background-clip:text;
+.gradient-text {
+  background: linear-gradient(90deg,#9d8bff,#43cfff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
 .welcome p {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-  margin:0 auto 28px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
 }
 
 .suggestions {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:11px;
-  text-align:left;
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-top: 27px;
 }
 
 .suggestion {
-  min-height:90px;
-  padding:14px;
-  border:1px solid var(--line);
-  border-radius:19px;
-  background:var(--surface);
-  color:var(--text);
-  box-shadow:var(--shadow);
-  text-align:left;
-  transition:transform .2s,border .2s;
+  text-align: left;
+  padding: 15px;
+  border-radius: 17px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  transition: .2s;
 }
 
-.suggestion:active {transform:scale(.97)}
-.suggestion:hover {border-color:#91b1ff}
-
-.suggestion .emoji {
-  display:block;
-  font-size:22px;
-  margin-bottom:8px;
+.suggestion:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
 }
 
 .suggestion strong {
-  display:block;
-  font-size:12px;
-  line-height:1.4;
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
 }
 
-.suggestion small {
-  color:var(--muted);
-  font-size:10px;
+.suggestion span {
+  color: var(--muted);
+  font-size: 11px;
 }
 
-/* CHAT MESSAGES */
+#chat {
+  max-width: 760px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
 
 .message {
-  width:fit-content;
-  max-width:90%;
-  padding:13px 16px;
-  margin:13px 0;
-  border-radius:20px;
-  line-height:1.65;
-  font-size:14px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  animation:fadeIn .25s ease;
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  animation: appear .25s ease;
 }
 
-.user {
-  margin-left:auto;
-  color:white;
-  background:linear-gradient(135deg,#6397f5,#8b70e9);
-  border-bottom-right-radius:5px;
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.nova {
-  margin-right:auto;
-  background:var(--surface);
-  border:1px solid var(--line);
-  box-shadow:var(--shadow);
-  border-bottom-left-radius:5px;
+.message.user {
+  flex-direction: row-reverse;
 }
 
-.message-label {
-  font-size:10px;
-  font-weight:800;
-  color:#7b92e8;
-  margin-bottom:5px;
+.avatar {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#8069ff,#35caff);
+  font-size: 17px;
+}
+
+.user .avatar {
+  background: #303c60;
+}
+
+.bubble-wrap {
+  max-width: 82%;
+  min-width: 0;
+}
+
+.bubble {
+  padding: 13px 16px;
+  border-radius: 17px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  line-height: 1.65;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  box-shadow: var(--shadow);
+}
+
+.user .bubble {
+  background: var(--user);
+  border: 0;
+  color: white;
+  border-bottom-right-radius: 5px;
+}
+
+.message:not(.user) .bubble {
+  border-bottom-left-radius: 5px;
+}
+
+.bubble img {
+  max-width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 9px;
 }
 
 .message-actions {
-  display:flex;
-  gap:8px;
-  margin-top:9px;
+  display: flex;
+  gap: 12px;
+  margin: 7px 3px 0;
 }
 
 .message-actions button {
-  border:0;
-  padding:5px 9px;
-  border-radius:9px;
-  background:var(--soft);
-  color:var(--muted);
-  font-size:11px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 3px;
 }
 
-/* THINKING */
-
-#thinking {
-  display:none;
-  align-items:center;
-  gap:10px;
-  padding:8px 15px;
-  color:var(--muted);
-  font-size:12px;
+.message-actions button:hover {
+  color: var(--accent);
 }
 
-#thinking.show {display:flex}
-
-.thinking-logo {
-  color:#8c79ef;
-  font-size:19px;
-  animation:spin 2s linear infinite;
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 17px;
 }
 
-@keyframes spin {to {transform:rotate(360deg)}}
-
-.dots {display:flex;gap:4px}
-.dots span {
-  width:6px;height:6px;border-radius:50%;
-  background:#8a83ee;
-  animation:bounce .7s infinite alternate;
-}
-.dots span:nth-child(2) {animation-delay:.2s}
-.dots span:nth-child(3) {animation-delay:.4s}
-
-@keyframes bounce {
-  to {transform:translateY(-6px);opacity:.4}
+.typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: typing 1s infinite ease-in-out;
 }
 
-/* PREVIEW */
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
 
-#preview {
-  display:none;
-  align-items:center;
-  gap:12px;
-  padding:10px 15px;
-  margin:0 14px 8px;
-  border:1px solid var(--line);
-  border-radius:17px;
-  background:var(--surface);
+@keyframes typing {
+  0%,60%,100% { transform: translateY(0); opacity: .5; }
+  30% { transform: translateY(-7px); opacity: 1; }
 }
 
-#preview.show {display:flex}
-
-#thumb {
-  width:53px;
-  height:53px;
-  object-fit:cover;
-  border-radius:11px;
+.composer-area {
+  flex-shrink: 0;
+  padding: 10px 15px 13px;
+  background: linear-gradient(transparent,var(--bg) 25%);
 }
-
-#filename {
-  flex:1;
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  font-size:12px;
-  color:var(--muted);
-}
-
-#removePhoto {
-  border:0;
-  background:var(--soft);
-  color:var(--text);
-  padding:8px 11px;
-  border-radius:12px;
-}
-
-/* BOTTOM AREA */
-
-.bottom {
-  flex-shrink:0;
-  padding:5px 13px max(12px,env(safe-area-inset-bottom));
-  background:linear-gradient(to bottom,transparent,var(--bg) 20%);
-}
-
-.tabs {
-  display:flex;
-  justify-content:center;
-  gap:8px;
-  margin:0 auto 13px;
-}
-
-.tab {
-  border:0;
-  padding:9px 22px;
-  border-radius:25px;
-  color:var(--muted);
-  background:transparent;
-  font-size:13px;
-}
-
-.tab.active {
-  color:var(--text);
-  background:var(--surface);
-  box-shadow:var(--shadow);
-  font-weight:700;
-}
-
-/* CAMERA MENU */
-
-#cameraMenu {
-  display:none;
-  gap:10px;
-  margin:0 0 10px;
-}
-
-#cameraMenu.show {display:flex}
-
-.menu-option {
-  flex:1;
-  padding:13px;
-  border:1px solid var(--line);
-  border-radius:16px;
-  background:var(--surface);
-  color:var(--text);
-}
-
-/* COMPOSER */
 
 .composer {
-  min-height:68px;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:9px;
-  border:1px solid #dce4f3;
-  border-radius:35px;
-  background:var(--surface);
-  box-shadow:0 8px 28px rgba(65,96,160,.12);
+  max-width: 760px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  background: var(--panel);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+  transition: border .2s, box-shadow .2s;
 }
 
-body.dark .composer {border-color:var(--line)}
-
-.tool {
-  width:43px;
-  height:43px;
-  flex:0 0 43px;
-  display:grid;
-  place-items:center;
-  border:0;
-  border-radius:50%;
-  color:var(--text);
-  background:transparent;
-  font-size:24px;
-  transition:.2s;
+.composer:focus-within {
+  border-color: rgba(139,117,255,.65);
+  box-shadow: 0 0 0 3px rgba(139,117,255,.1),var(--shadow);
 }
 
-.tool:active {transform:scale(.87)}
-
-#message {
-  flex:1;
-  width:100%;
-  min-width:0;
-  height:43px;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--text);
-  font-size:15px;
+.mode-tabs {
+  display: flex;
+  gap: 7px;
+  margin: 0 0 10px 3px;
 }
 
-#message::placeholder {color:var(--muted)}
-
-/* MIC */
-
-#mic {
-  background:var(--soft);
-  color:#6288e9;
+.mode-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 7px 12px;
+  border-radius: 20px;
 }
 
-#mic svg {
-  width:21px;
-  height:21px;
-  stroke:currentColor;
-  fill:none;
-  stroke-width:2;
-  stroke-linecap:round;
+.mode-tab.active {
+  background: rgba(139,117,255,.18);
+  color: var(--accent);
 }
 
-#mic.active {
-  color:white;
-  background:linear-gradient(135deg,#ff6484,#b04fd3);
-  animation:micPulse 1.1s infinite;
+#messageInput {
+  width: 100%;
+  min-height: 47px;
+  max-height: 150px;
+  resize: none;
+  outline: none;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  padding: 10px 7px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-@keyframes micPulse {
-  50% {box-shadow:0 0 0 9px #e77aa522}
+#messageInput::placeholder {
+  color: var(--muted);
 }
 
-/* LIVE VOICE */
-
-#live {
-  color:white;
-  background:linear-gradient(135deg,#649aff,#9c6cf0);
-  box-shadow:0 3px 13px #7f8df455;
+.composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-#live.active {
-  animation:micPulse 1.1s infinite;
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
-#wave {
-  display:none;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  height:30px;
+.tool-btn {
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+  transition: .2s;
 }
 
-#wave.show {display:flex}
-
-#wave span {
-  width:4px;
-  height:8px;
-  border-radius:5px;
-  background:linear-gradient(#639dff,#a276ed);
-  animation:wave .65s infinite alternate;
+.tool-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
-#wave span:nth-child(2n) {animation-delay:.2s}
-#wave span:nth-child(3n) {animation-delay:.4s}
-
-@keyframes wave {to {height:25px}}
-
-#voiceHint {
-  min-height:17px;
-  padding-top:7px;
-  text-align:center;
-  color:var(--muted);
-  font-size:10px;
+.mic-btn.recording {
+  color: white;
+  background: #ef476f;
+  border-color: #ef476f;
+  animation: pulse 1.1s infinite;
 }
 
-/* SEND */
-
-#send {
-  width:45px;
-  height:45px;
-  flex:0 0 45px;
-  display:grid;
-  place-items:center;
-  border:0;
-  border-radius:50%;
-  color:white;
-  background:linear-gradient(135deg,#5c9bff,#9b68ed);
-  box-shadow:0 4px 14px #7896ef66;
-  transition:.2s;
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(239,71,111,.3); }
+  50% { box-shadow: 0 0 0 9px rgba(239,71,111,0); }
 }
 
-#send:active {transform:scale(.88)}
-
-#send svg {
-  width:21px;
-  height:21px;
-  stroke:white;
-  fill:none;
-  stroke-width:2;
-  stroke-linecap:round;
-  stroke-linejoin:round;
+.send-btn {
+  width: 43px;
+  height: 43px;
+  border: 0;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(135deg,#876aff,#36bfff);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 17px rgba(111,104,255,.35);
+  transition: .2s;
 }
 
-#send.loading svg {animation:spin .8s linear infinite}
-
-/* SIDEBAR */
-
-#overlay {
-  position:fixed;
-  inset:0;
-  z-index:10;
-  background:#10182a66;
-  opacity:0;
-  visibility:hidden;
-  transition:.25s;
+.send-btn:hover {
+  transform: translateY(-2px) scale(1.04);
 }
 
-#overlay.open {opacity:1;visibility:visible}
-
-#sidebar {
-  position:fixed;
-  top:0;bottom:0;left:0;
-  width:min(300px,85vw);
-  z-index:11;
-  padding:22px 17px;
-  background:var(--surface);
-  transform:translateX(-105%);
-  transition:transform .28s ease;
-  box-shadow:var(--shadow);
+.send-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
-#sidebar.open {transform:translateX(0)}
-
-.side-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:25px;
+.hint {
+  max-width: 760px;
+  margin: 8px auto 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
 }
 
-.side-brand {
-  font-size:20px;
-  font-weight:850;
+.voice-status {
+  color: #ff6587;
+  font-size: 11px;
+  margin: 5px 4px;
+  display: none;
 }
 
-.side-button {
-  width:100%;
-  padding:14px;
-  margin:5px 0;
-  text-align:left;
-  border:1px solid var(--line);
-  border-radius:15px;
-  background:var(--surface);
-  color:var(--text);
+.voice-status.active {
+  display: block;
 }
 
-.side-note {
-  position:absolute;
-  bottom:25px;
-  color:var(--muted);
-  font-size:11px;
+.image-preview {
+  display: none;
+  position: relative;
+  width: 90px;
+  margin: 4px 0 10px;
 }
 
-/* RESPONSIVE */
-
-@media(min-width:700px) {
-  #chat {width:min(800px,100%);margin:auto}
-  .bottom {width:min(800px,100%);margin:auto}
-  .welcome {margin-top:7vh}
+.image-preview img {
+  width: 90px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
 }
 
-.hidden {display:none!important}
+.remove-image {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  border: 0;
+  background: #e84c6c;
+  color: white;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.menu {
+  position: absolute;
+  right: 15px;
+  top: 62px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 7px;
+  display: none;
+  z-index: 10;
+  box-shadow: var(--shadow);
+  min-width: 155px;
+  backdrop-filter: blur(20px);
+}
+
+.menu.open { display: block; }
+
+.menu button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 11px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.menu button:hover {
+  background: var(--panel2);
+}
+
+.history-panel {
+  position: absolute;
+  top: 70px;
+  bottom: 0;
+  left: 0;
+  width: min(300px,85vw);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  z-index: 8;
+  padding: 16px;
+  transform: translateX(-105%);
+  transition: transform .25s ease;
+  backdrop-filter: blur(20px);
+  overflow-y: auto;
+}
+
+.history-panel.open {
+  transform: translateX(0);
+}
+
+.history-panel h3 {
+  font-size: 15px;
+  margin: 5px 0 15px;
+}
+
+.history-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.history-item button {
+  flex: 1;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  padding: 11px;
+  border-radius: 11px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item button:hover {
+  border-color: var(--accent);
+}
+
+.history-delete {
+  flex: 0 0 35px !important;
+  text-align: center !important;
+  color: #ff718b;
+}
+
+@media(max-width:550px) {
+  header { height: 62px; padding: 0 12px; }
+  .brand h2 { font-size: 17px; }
+  .connection { display: none; }
+  main { padding: 17px 12px 10px; }
+  .welcome { margin-top: 8vh; }
+  .suggestions { gap: 8px; }
+  .suggestion { padding: 12px; }
+  .bubble-wrap { max-width: 87%; }
+  .composer-area { padding: 8px 9px 10px; }
+  .composer { padding: 9px; }
+  .tool-btn { width: 36px; height: 36px; }
+  .send-btn { width: 40px; height: 40px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
 </style>
 </head>
 
 <body>
+<div class="app">
 
 <header>
-  <button class="icon-button" id="menuButton" aria-label="Open menu">☰</button>
-
   <div class="brand">
+    <button class="icon-btn" id="historyToggle" aria-label="Open chat history">☰</button>
     <div class="logo">✦</div>
     <div>
-      <div class="brand-name">Nova AI</div>
-      <div class="brand-sub">YOUR SMART AI ASSISTANT</div>
+      <h2>Nova AI</h2>
+      <small>YOUR SMART AI ASSISTANT</small>
     </div>
   </div>
 
-  <button id="themeButton" aria-label="Toggle theme">☾</button>
-  <div class="avatar">N</div>
+  <div class="header-actions">
+    <div class="connection">
+      <span class="dot" id="connectionDot"></span>
+      <span id="connectionText">Connecting...</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">☀</button>
+    <button class="icon-btn" id="newChatBtn" aria-label="New chat">＋</button>
+  </div>
 </header>
 
-<div id="status" role="status">Connecting to Nova...</div>
+<aside class="history-panel" id="historyPanel">
+  <h3>Recent conversations</h3>
+  <button class="suggestion" id="historyNew" style="width:100%;margin-bottom:14px">
+    <strong>＋ New conversation</strong>
+    <span>Start a fresh chat with Nova</span>
+  </button>
+  <div id="historyList"></div>
+</aside>
 
-<main id="chat" aria-live="polite">
-
+<main id="main">
   <section class="welcome" id="welcome">
-    <div class="hero-logo">✦</div>
-
-    <h1>What's on your <span>mind?</span></h1>
-
-    <p>
-      Welcome to Nova AI.<br>
-      Your smart assistant for ideas, learning,
-      creativity and everyday questions.
-    </p>
+    <div class="welcome-logo">✦</div>
+    <h1>Hello, I'm <span class="gradient-text">Nova.</span></h1>
+    <p>Your intelligent AI companion. Ask questions, explore ideas, share images and let us create something amazing.</p>
 
     <div class="suggestions">
-
-      <button class="suggestion" data-prompt="Help me come up with creative ideas for a new project.">
-        <span class="emoji">✧</span>
-        <strong>Explore creative ideas</strong>
-        <small>Discover something new</small>
+      <button class="suggestion" data-prompt="Explain something interesting about science.">
+        <strong>✧ Learn something</strong>
+        <span>Discover new knowledge</span>
       </button>
-
-      <button class="suggestion" data-prompt="Teach me something interesting step by step.">
-        <span class="emoji">📚</span>
-        <strong>Learn something</strong>
-        <small>Understand new topics</small>
+      <button class="suggestion" data-prompt="Help me brainstorm a creative project.">
+        <strong>✦ Be creative</strong>
+        <span>Explore fresh ideas</span>
       </button>
-
-      <button class="suggestion" data-prompt="Help me write something amazing.">
-        <span class="emoji">✎</span>
-        <strong>Write something</strong>
-        <small>Bring words to life</small>
+      <button class="suggestion" data-prompt="Give me useful technology tips.">
+        <strong>⌘ Technology</strong>
+        <span>Explore the digital world</span>
       </button>
-
-      <button class="suggestion" data-prompt="Give me some useful technology tips.">
-        <span class="emoji">💡</span>
-        <strong>Discover technology</strong>
-        <small>Useful tips and tricks</small>
+      <button class="suggestion" data-prompt="Tell me an interesting story.">
+        <strong>◈ Story time</strong>
+        <span>Enjoy a great story</span>
       </button>
-
     </div>
   </section>
 
+  <div id="chat"></div>
 </main>
 
-<div id="thinking">
-  <span class="thinking-logo">✦</span>
-  <strong>Nova is thinking</strong>
-  <div class="dots"><span></span><span></span><span></span></div>
+<div class="composer-area">
+  <div class="composer">
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="chatTab" data-mode="Chat">✦ Chat</button>
+      <button class="mode-tab" id="creativeTab" data-mode="Creative">✧ Creative</button>
+    </div>
+
+    <div class="image-preview" id="imagePreview">
+      <img id="previewImage" alt="Selected image preview">
+      <button class="remove-image" id="removeImage" aria-label="Remove image">×</button>
+    </div>
+
+    <textarea id="messageInput" rows="1" placeholder="Message Nova..."></textarea>
+
+    <div class="voice-status" id="voiceStatus">● Listening... Speak now</div>
+
+    <div class="composer-bottom">
+      <div class="tools">
+        <button class="tool-btn" id="cameraBtn" aria-label="Camera options">📷</button>
+        <button class="tool-btn" id="galleryBtn" aria-label="Choose image">▧</button>
+        <button class="tool-btn mic-btn" id="micBtn" aria-label="Voice typing">🎙</button>
+        <button class="tool-btn" id="speakBtn" aria-label="Read responses aloud">🔊</button>
+      </div>
+
+      <button class="send-btn" id="sendBtn" aria-label="Send message">➤</button>
+    </div>
+
+    <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+  </div>
+
+  <div class="hint" id="voiceHint">Nova AI · Ask anything · Share an image</div>
 </div>
 
-<div id="preview">
-  <img id="thumb" alt="Image preview">
-  <span id="filename">Image attached</span>
-  <button id="removePhoto" type="button">✕</button>
+<div class="menu" id="cameraMenu">
+  <button id="takePhoto">📷 Take a photo</button>
+  <button id="choosePhoto">▧ Choose from gallery</button>
 </div>
 
-<section class="bottom">
-
-  <div class="tabs">
-    <button class="tab active" id="chatTab">Chat</button>
-    <button class="tab" id="creativeTab">Creative</button>
-  </div>
-
-  <div id="cameraMenu">
-    <button class="menu-option" id="takePhoto">📷 Camera</button>
-    <button class="menu-option" id="choosePhoto">🖼️ Gallery</button>
-  </div>
-
-  <form class="composer" id="form">
-
-    <button class="tool" id="camera" type="button" aria-label="Camera and gallery">＋</button>
-
-    <input
-      id="message"
-      autocomplete="off"
-      placeholder="Message Nova..."
-      aria-label="Message Nova"
-    >
-
-    <button class="tool" id="mic" type="button" aria-label="Voice typing">
-      <svg viewBox="0 0 24 24">
-        <rect x="9" y="2" width="6" height="13" rx="3"/>
-        <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>
-      </svg>
-    </button>
-
-    <button class="tool" id="live" type="button" aria-label="Voice mode">
-      ♫
-    </button>
-
-    <button id="send" type="submit" aria-label="Send">
-      <svg viewBox="0 0 24 24">
-        <path d="M22 2 11 13"/>
-        <path d="m22 2-7 20-4-9-9-4z"/>
-      </svg>
-    </button>
-
-  </form>
-
-  <div id="wave">
-    <span></span><span></span><span></span>
-    <span></span><span></span><span></span>
-    <span></span><span></span><span></span>
-  </div>
-
-  <div id="voiceHint">
-    🎙 Voice · ＋ Photos · ✦ Ask Nova anything
-  </div>
-
-</section>
-
-<input id="cameraInput" class="hidden" type="file"
-accept="image/jpeg,image/png,image/webp,image/gif" capture="environment">
-
-<input id="galleryInput" class="hidden" type="file"
-accept="image/jpeg,image/png,image/webp,image/gif">
-
-<div id="overlay"></div>
-
-<aside id="sidebar">
-
-  <div class="side-heading">
-    <div class="side-brand">✦ Nova AI</div>
-    <button class="icon-button" id="closeMenu">✕</button>
-  </div>
-
-  <button class="side-button" id="newChat">＋ New chat</button>
-  <button class="side-button" id="historyButton">◷ Chat history</button>
-  <button class="side-button" id="sideTheme">☾ Change appearance</button>
-  <button class="side-button" id="aboutButton">✦ About Nova</button>
-
-  <div class="side-note">Nova AI · Your smart AI assistant</div>
-
-</aside>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
 
-const form = $('form');
-const input = $('message');
 const chat = $('chat');
+const input = $('messageInput');
+const sendBtn = $('sendBtn');
 
 let messages = [];
-let photo = null;
-let photoType = null;
-let recognition = null;
-let listening = false;
-let voiceMode = false;
-let sending = false;
+let selectedImage = null;
+let selectedImageUrl = null;
 let currentMode = 'Chat';
+let isLoading = false;
+let recognition = null;
+let isListening = false;
+let speechEnabled = false;
+let currentChatId = null;
 
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+const STORAGE_KEY = 'nova_ai_chats_v2';
+const THEME_KEY = 'nova_ai_theme';
 
-/* STATUS */
-
-function sayStatus(text) {
-  $('status').textContent = text;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
 }
 
-async function checkHealth() {
-  try {
-    const response = await fetch('/api/health');
-    const data = await response.json();
+function formatText(value) {
+  let safe = escapeHTML(value);
 
-    sayStatus(
-      data.ok && data.configured
-        ? '✦ Nova is connected'
-        : 'Nova needs its API key configured'
-    );
-  } catch {
-    sayStatus('Nova connection unavailable');
-  }
+  safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  safe = safe.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+  safe = safe.replace(/^### (.*)$/gm, '<strong>$1</strong>');
+  safe = safe.replace(/^## (.*)$/gm, '<strong>$1</strong>');
+
+  return safe;
 }
 
-checkHealth();
-
-/* SIDEBAR */
-
-function openMenu() {
-  $('sidebar').classList.add('open');
-  $('overlay').classList.add('open');
+function scrollBottom() {
+  $('main').scrollTop = $('main').scrollHeight;
 }
 
-function closeMenu() {
-  $('sidebar').classList.remove('open');
-  $('overlay').classList.remove('open');
+function showWelcome(show) {
+  $('welcome').classList.toggle('hidden', !show);
 }
 
-$('menuButton').onclick = openMenu;
-$('closeMenu').onclick = closeMenu;
-$('overlay').onclick = closeMenu;
+function addMessage(role, content, imageUrl = null) {
+  const isUser = role === 'user';
 
-/* THEME */
+  const message = document.createElement('div');
+  message.className = 'message' + (isUser ? ' user' : '');
 
-function toggleTheme() {
-  document.body.classList.toggle('dark');
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = isUser ? '👤' : '✦';
 
-  const dark = document.body.classList.contains('dark');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap';
 
-  $('themeButton').textContent = dark ? '☀' : '☾';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
 
-  document.querySelector('meta[name="theme-color"]')
-    .setAttribute('content', dark ? '#101522' : '#f5f8ff');
-}
-
-$('themeButton').onclick = toggleTheme;
-$('sideTheme').onclick = () => {
-  toggleTheme();
-  closeMenu();
-};
-
-/* NEW CHAT */
-
-function newChat() {
-  messages = [];
-
-  chat.innerHTML = '';
-
-  const welcome = document.createElement('section');
-  welcome.className = 'welcome';
-  welcome.id = 'welcome';
-
-  welcome.innerHTML = `
-    <div class="hero-logo">✦</div>
-    <h1>What's on your <span>mind?</span></h1>
-    <p>Welcome to Nova AI.<br>
-    Your smart assistant for ideas, learning,
-    creativity and everyday questions.</p>
-    <div class="suggestions">
-      <button class="suggestion" data-prompt="Help me come up with creative ideas for a new project.">
-        <span class="emoji">✧</span>
-        <strong>Explore creative ideas</strong>
-        <small>Discover something new</small>
-      </button>
-      <button class="suggestion" data-prompt="Teach me something interesting step by step.">
-        <span class="emoji">📚</span>
-        <strong>Learn something</strong>
-        <small>Understand new topics</small>
-      </button>
-      <button class="suggestion" data-prompt="Help me write something amazing.">
-        <span class="emoji">✎</span>
-        <strong>Write something</strong>
-        <small>Bring words to life</small>
-      </button>
-      <button class="suggestion" data-prompt="Give me some useful technology tips.">
-        <span class="emoji">💡</span>
-        <strong>Discover technology</strong>
-        <small>Useful tips and tricks</small>
-      </button>
-    </div>
-  `;
-
-  chat.appendChild(welcome);
-  clearPhoto();
-  input.value = '';
-  voiceMode = false;
-  closeMenu();
-  stopSpeaking();
-  sayStatus('✦ Nova is connected');
-}
-
-$('newChat').onclick = newChat;
-
-$('historyButton').onclick = () => {
-  closeMenu();
-  alert('Chat history will be available in a future Nova update.');
-};
-
-$('aboutButton').onclick = () => {
-  closeMenu();
-  alert('Nova AI — Your smart AI assistant.');
-};
-
-/* CHAT DISPLAY */
-
-function scrollDown() {
-  chat.scrollTop = chat.scrollHeight;
-}
-
-function addMessage(text, who) {
-  $('welcome')?.remove();
-
-  const element = document.createElement('div');
-  element.className = 'message ' + who;
-
-  if (who === 'nova') {
-    const label = document.createElement('div');
-    label.className = 'message-label';
-    label.textContent = '✦ NOVA';
-    element.appendChild(label);
+  if (imageUrl) {
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = 'Shared image';
+    bubble.appendChild(img);
   }
 
-  const content = document.createElement('div');
-  content.textContent = text;
-  element.appendChild(content);
+  if (content) {
+    const text = document.createElement('div');
+    text.innerHTML = formatText(content);
+    bubble.appendChild(text);
+  }
 
-  if (who === 'nova') {
+  wrap.appendChild(bubble);
+
+  if (!isUser && content) {
     const actions = document.createElement('div');
     actions.className = 'message-actions';
 
     const copy = document.createElement('button');
-    copy.textContent = 'Copy';
+    copy.textContent = '▢ Copy';
     copy.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(text);
-        copy.textContent = 'Copied!';
-        setTimeout(() => copy.textContent = 'Copy', 1500);
+        await navigator.clipboard.writeText(content);
+        copy.textContent = '✓ Copied';
+        setTimeout(() => copy.textContent = '▢ Copy', 1500);
       } catch {
-        sayStatus('Could not copy this response.');
+        copy.textContent = 'Copy unavailable';
       }
     };
 
-    actions.appendChild(copy);
-    element.appendChild(actions);
+    const read = document.createElement('button');
+    read.textContent = '🔊 Read aloud';
+    read.onclick = () => speakText(content);
+
+    actions.append(copy, read);
+    wrap.appendChild(actions);
   }
 
-  chat.appendChild(element);
-  scrollDown();
+  message.append(avatar, wrap);
+  chat.appendChild(message);
+  scrollBottom();
 
-  return content;
+  return message;
 }
 
-/* SUGGESTIONS */
+function showTyping() {
+  const message = document.createElement('div');
+  message.className = 'message';
+  message.id = 'typingMessage';
 
-chat.addEventListener('click', event => {
-  const button = event.target.closest('[data-prompt]');
-  if (!button) return;
+  message.innerHTML = `
+    <div class="avatar">✦</div>
+    <div class="bubble typing">
+      <span></span><span></span><span></span>
+    </div>
+  `;
 
-  input.value = button.dataset.prompt;
-  sendMessage();
-});
+  chat.appendChild(message);
+  scrollBottom();
+}
 
-/* CHAT AND CREATIVE TABS */
-
-$('chatTab').onclick = () => setMode('Chat');
-$('creativeTab').onclick = () => setMode('Creative');
+function removeTyping() {
+  $('typingMessage')?.remove();
+}
 
 function setMode(mode) {
   currentMode = mode;
 
-  $('chatTab').classList.toggle('active', mode=== 'Creative');
+  $('chatTab').classList.toggle('active', mode === 'Chat');
+  $('creativeTab').classList.toggle('active', mode === 'Creative');
 
-input.placeholder = mode === 'Chat'
-  ? 'Message Nova...'
-  : 'What would you like to create?';
-
-input.focus();
+  input.placeholder = mode === 'Chat'
+    ? 'Message Nova...'
+    : 'What would you like Nova to create?';
 }
 
-/* CAMERA */
+document.querySelectorAll('.mode-tab').forEach(button => {
+  button.addEventListener('click', () => setMode(button.dataset.mode));
+});
 
-function setPhoto(file) {
+function clearSelectedImage() {
+  selectedImage = null;
+  selectedImageUrl = null;
+  $('imagePreview').style.display = 'none';
+  $('previewImage').src = '';
+  $('galleryInput').value = '';
+  $('cameraInput').value = '';
+}
+
+function handleImage(file) {
   if (!file) return;
 
-  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
-    sayStatus('Please choose a supported image.');
+  const allowed = ['image/jpeg','image/png','image/webp','image/gif'];
+
+  if (!allowed.includes(file.type)) {
+    alert('Please select a JPG, PNG, WEBP or GIF image.');
     return;
   }
 
-  if (file.size > 6 * 1024 * 1024) {
-    sayStatus('Please choose an image smaller than 6 MB.');
+  if (file.size > 7 * 1024 * 1024) {
+    alert('Please select an image smaller than 7MB.');
     return;
   }
 
   const reader = new FileReader();
 
   reader.onload = () => {
-    photo = String(reader.result).split(',')[1];
-    photoType = file.type;
+    selectedImage = {
+      mimeType: file.type,
+      data: reader.result
+    };
 
-    $('thumb').src = reader.result;
-    $('filename').textContent = file.name || 'Image attached';
-
-    $('preview').classList.add('show');
-    $('cameraMenu').classList.remove('show');
-
-    sayStatus('Image ready. Ask Nova about it.');
+    selectedImageUrl = reader.result;
+    $('previewImage').src = selectedImageUrl;
+    $('imagePreview').style.display = 'block';
   };
 
-  reader.onerror = () => sayStatus('Could not read this image.');
+  reader.onerror = () => alert('Could not read that image. Please try again.');
 
   reader.readAsDataURL(file);
 }
 
-$('camera').onclick = () => {
-  $('cameraMenu').classList.toggle('show');
+$('galleryInput').addEventListener('change', event => {
+  handleImage(event.target.files[0]);
+});
+
+$('cameraInput').addEventListener('change', event => {
+  handleImage(event.target.files[0]);
+});
+
+$('galleryBtn').onclick = () => $('galleryInput').click();
+
+$('cameraBtn').onclick = () => {
+  $('cameraMenu').classList.toggle('open');
 };
 
-$('takePhoto').onclick = () => $('cameraInput').click();
-$('choosePhoto').onclick = () => $('galleryInput').click();
+$('takePhoto').onclick = () => {
+  $('cameraMenu').classList.remove('open');
+  $('cameraInput').click();
+};
 
-$('cameraInput').onchange = event => setPhoto(event.target.files[0]);
-$('galleryInput').onchange = event => setPhoto(event.target.files[0]);
+$('choosePhoto').onclick = () => {
+  $('cameraMenu').classList.remove('open');
+  $('galleryInput').click();
+};
 
-function clearPhoto() {
-  photo = null;
-  photoType = null;
+$('removeImage').onclick = clearSelectedImage;
 
-  $('cameraInput').value = '';
-  $('galleryInput').value = '';
-
-  $('thumb').removeAttribute('src');
-  $('preview').classList.remove('show');
-}
-
-$('removePhoto').onclick = clearPhoto;
-
-/* SPEECH OUTPUT */
-
-function stopSpeaking() {
-  if ('speechSynthesis' in window) {
-    speechSynthesis.cancel();
+document.addEventListener('click', event => {
+  if (!event.target.closest('#cameraBtn') &&
+      !event.target.closest('#cameraMenu')) {
+    $('cameraMenu').classList.remove('open');
   }
+});
 
-  $('voiceHint').textContent =
-    '🎙 Voice · ＋ Photos · ✦ Ask Nova anything';
-}
+function saveCurrentChat() {
+  if (!messages.length) return;
 
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-
-  speechSynthesis.cancel();
-
-  const clean = String(text)
-    .replace(/```[\s\S]*?```/g, ' code block ')
-    .replace(/[#*_`>\[\]]/g, ' ')
-    .slice(0, 4500);
-
-  const utterance = new SpeechSynthesisUtterance(clean);
-
-  utterance.lang = navigator.language || 'en-US';
-  utterance.rate = 1;
-
-  utterance.onstart = () => {
-    $('voiceHint').textContent = '🔊 Nova is speaking...';
-  };
-
-  utterance.onend = () => {
-    if (voiceMode) {
-      $('voiceHint').textContent = '🎙 Listening for your next message...';
-      startListening();
-    } else {
-      $('voiceHint').textContent =
-        '🎙 Voice · ＋ Photos · ✦ Ask Nova anything';
-    }
-  };
-
-  utterance.onerror = () => {
-    if (voiceMode) voiceMode = false;
-  };
-
-  speechSynthesis.speak(utterance);
-}
-
-/* MICROPHONE */
-
-function showListening(active) {
-  listening = active;
-
-  $('mic').classList.toggle('active', active);
-  $('live').classList.toggle('active', active);
-  $('wave').classList.toggle('show', active);
-
-  $('voiceHint').textContent = active
-    ? '🔴 Listening... Speak now.'
-    : '🎙 Voice · ＋ Photos · ✦ Ask Nova anything';
-}
-
-function startListening() {
-  if (!recognition) {
-    voiceMode = false;
-    sayStatus('Voice input is not supported on this browser.');
-    return;
-  }
+  let chats = [];
 
   try {
-    recognition.start();
+    chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   } catch {
-    sayStatus('Microphone is starting...');
+    chats = [];
+  }
+
+  const existing = chats.findIndex(item => item.id === currentChatId);
+
+  const firstMessage = messages.find(item => item.role === 'user');
+
+  const conversation = {
+    id: currentChatId || String(Date.now()),
+    title: firstMessage?.content?.slice(0,55) || 'New conversation',
+    messages: messages,
+    updated: Date.now()
+  };
+
+  currentChatId = conversation.id;
+
+  if (existing >= 0) {
+    chats[existing] = conversation;
+  } else {
+    chats.unshift(conversation);
+  }
+
+  chats = chats.slice(0,40);
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  } catch (error) {
+    console.warn('Could not save chat history:', error);
+  }
+
+  renderHistory();
+}
+
+function getSavedChats() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
   }
 }
 
-function stopListening() {
-  if (recognition && listening) {
-    recognition.stop();
-  }
+function renderHistory() {
+  const list = $('historyList');
+  list.innerHTML = '';
+
+  getSavedChats().forEach(saved => {
+    const row = document.createElement('div');
+    row.className = 'history-item';
+
+    const open = document.createElement('button');
+    open.textContent = saved.title || 'Conversation';
+    open.onclick = () => loadChat(saved.id);
+
+    const remove = document.createElement('button');
+    remove.className = 'history-delete';
+    remove.textContent = '×';
+    remove.title = 'Delete conversation';
+
+    remove.onclick = () => {
+      if (!confirm('Delete this conversation?')) return;
+
+      const remaining = getSavedChats().filter(item => item.id !== saved.id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+
+      if (currentChatId === saved.id) newChat();
+
+      renderHistory();
+    };
+
+    row.append(open, remove);
+    list.appendChild(row);
+  });
 }
 
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
+function loadChat(id) {
+  const saved = getSavedChats().find(item => item.id === id);
+  if (!saved) return;
 
-  recognition.lang = navigator.language || 'en-US';
-  recognition.continuous = false;
-  recognition.interimResults = true;
+  messages = saved.messages || [];
+  currentChatId = saved.id;
 
-  recognition.onstart = () => {
-    showListening(true);
-    sayStatus('Listening... speak now.');
-  };
+  chat.innerHTML = '';
+  showWelcome(false);
 
-  recognition.onresult = event => {
-    let text = '';
-
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      text += event.results[i][0].transcript;
-    }
-
-    input.value = text;
-  };
-
-  recognition.onerror = event => {
-    voiceMode = false;
-    showListening(false);
-
-    sayStatus(
-      event.error === 'not-allowed'
-        ? 'Please allow microphone access.'
-        : 'Voice input had a problem. Try again.'
-    );
-  };
-
-  recognition.onend = () => {
-    showListening(false);
-
-    if (input.value.trim()) {
-      if (voiceMode) {
-        sendMessage();
-      } else {
-        sayStatus('Voice text ready. Tap Send.');
-      }
-    } else if (voiceMode) {
-      setTimeout(() => {
-        if (voiceMode && !sending) startListening();
-      }, 500);
-    }
-  };
-
-  $('mic').onclick = () => {
-    if (listening) {
-      voiceMode = false;
-      stopListening();
-    } else {
-      stopSpeaking();
-      voiceMode = false;
-      startListening();
-    }
-  };
-
-  $('live').onclick = () => {
-    if (voiceMode) {
-      voiceMode = false;
-      stopListening();
-      stopSpeaking();
-      showListening(false);
-    } else {
-      voiceMode = true;
-      stopSpeaking();
-      startListening();
-    }
-  };
-
-} else {
-  $('mic').onclick = () =>
-    sayStatus('Voice input is not supported. Try a compatible browser.');
-
-  $('live').onclick = () =>
-    sayStatus('Voice input is not supported. Try a compatible browser.');
-}
-
-/* SEND TO NOVA */
-
-async function sendMessage() {
-  const text = input.value.trim();
-
-  if ((!text && !photo) || sending) return;
-
-  if (listening) {
-    stopListening();
-  }
-
-  stopSpeaking();
-
-  const shown = text || 'Please describe this image.';
-
-  addMessage(
-    shown + (photo ? '\n📷 Image attached' : ''),
-    'user'
-  );
-
-  messages.push({
-    role:'user',
-    content:shown
+  messages.forEach(item => {
+    addMessage(item.role, item.content || '');
   });
 
+  $('historyPanel').classList.remove('open');
+  scrollBottom();
+}
+
+function newChat() {
+  messages = [];
+  currentChatId = null;
+  chat.innerHTML = '';
+  showWelcome(true);
+  clearSelectedImage();
   input.value = '';
+  setMode('Chat');
+  $('historyPanel').classList.remove('open');
+  input.focus();
+}
 
-  const imageForRequest = photo
-    ? {mimeType:photoType,data:photo}
-    : null;
+$('newChatBtn').onclick = newChat;
+$('historyNew').onclick = newChat;
 
-  sending = true;
+$('historyToggle').onclick = () => {
+  $('historyPanel').classList.toggle('open');
+};
 
-  $('send').disabled = true;
-  $('send').classList.add('loading');
-  $('camera').disabled = true;
-  $('mic').disabled = true;
-  $('live').disabled = true;
+renderHistory();
 
-  $('thinking').classList.add('show');
-  sayStatus('✦ Nova is thinking...');
+async function sendMessage() {
+  if (isLoading) return;
 
-  const bubble = addMessage('Preparing a response...', 'nova');
+  const text = input.value.trim();
+
+  if (!text && !selectedImage) return;
+
+  const image = selectedImage;
+  const imageUrl = selectedImageUrl;
+
+  const userText = text ||
+    (image ? 'Please analyze this image.' : '');
+
+  const outgoingText = currentMode === 'Creative'
+    ? 'Please respond in a creative and imaginative style where appropriate.\n\n' + userText
+    : userText;
+
+  messages.push({
+    role: 'user',
+    content: outgoingText
+  });
+
+  showWelcome(false);
+  addMessage('user', userText, imageUrl);
+
+  input.value = '';
+  input.style.height = 'auto';
+  clearSelectedImage();
+
+  isLoading = true;
+  sendBtn.disabled = true;
+  sendBtn.textContent = '···';
+
+  showTyping();
 
   try {
-    const response = await fetch('/api/chat', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
+    const payload = {
+      messages: messages,
+      ...(image ? { image } : {})
+    };
 
-      body:JSON.stringify({
-        messages:messages,
-        image:imageForRequest
-      })
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error('Nova received an invalid server response.');
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || 'Nova could not respond.');
+      throw new Error(data.error || 'Nova could not respond. Please try again.');
     }
 
     if (!data.reply) {
       throw new Error('Nova returned an empty response.');
     }
 
-    bubble.textContent = data.reply;
-
     messages.push({
-      role:'assistant',
-      content:data.reply
+      role: 'assistant',
+      content: data.reply
     });
 
-    if (imageForRequest) clearPhoto();
+    removeTyping();
+    addMessage('assistant', data.reply);
+    saveCurrentChat();
 
-    sayStatus('✦ Nova is connected');
-
-    if (voiceMode) {
-      speak(data.reply);
-    }
+    if (speechEnabled) speakText(data.reply);
 
   } catch (error) {
-    bubble.textContent =
-      error.message || 'Connection problem. Please try again.';
+    removeTyping();
 
-    messages.pop();
-    voiceMode = false;
+    addMessage(
+      'assistant',
+      'Sorry, I could not complete that request. ' +
+      (error.message || 'Please try again.')
+    );
 
-    sayStatus('Connection problem');
+    console.error('Nova chat error:', error);
 
   } finally {
-    sending = false;
-
-    $('thinking').classList.remove('show');
-
-    $('send').disabled = false;
-    $('send').classList.remove('loading');
-
-    $('camera').disabled = false;
-    $('mic').disabled = false;
-    $('live').disabled = false;
-
-    scrollDown();
+    isLoading = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = '➤';
     input.focus();
-
-    if (voiceMode && !speechSynthesis.speaking) {
-      setTimeout(() => {
-        if (voiceMode && !sending) startListening();
-      }, 500);
-    }
   }
 }
 
-/* FORM */
+sendBtn.addEventListener('click', sendMessage);
 
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  voiceMode = false;
-  sendMessage();
+input.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
 });
 
-</script>
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight,150) + 'px';
+});
 
-</body>
-</html>
+// Voice typing
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    isListening = true;
+    $('micBtn').classList.add('recording');
+    $('voiceStatus').classList.add('active');
+    $('voiceHint').textContent = '🎙 Nova is listening...';
+  };
+
+  recognition.onresult = event => {
+    let transcript = '';
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+
+    input.value = transcript;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    $('micBtn').classList.remove('recording');
+    $('voiceStatus').classList.remove('active');
+    $('voiceHint').textContent = 'Nova AI · Ask anything · Share an image';
+  };
+
+  recognition.onerror = event => {
+    console.warn('Voice recognition:', event.error);
+    $('voiceHint').textContent = 'Voice recognition unavailable. Please try again.';
+  };
+
+  $('micBtn').onclick = () => {
+    if (isListening) {
+      recognition.stop();
+    } else {
+      try {
+        recognition.start();
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+  };
+
+} else {
+  $('micBtn').onclick = () => {
+    alert('Voice typing is not supported by this browser. Try a supported browser.');
+  };
+}
+
+function speakText(text) {
+  if (!('speechSynthesis' in window)) {
+    alert('Read aloud is not supported by this browser.');
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+$('speakBtn').onclick = () => {
+  speechEnabled = !speechEnabled;
+
+  $('speakBtn').textContent = speechEnabled ? '🔊' : '🔇';
+
+  if (!speechEnabled && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  $('voiceHint').textContent = speechEnabled
+    ? '🔊 Read-aloud enabled for Nova responses'
+    : 'Nova AI · Ask anything · Share an image';
+};
+
+// Theme
+function applyTheme(theme) {
+  document.body.classList.toggle('light', theme === 'light');
+  $('themeToggle').textContent = theme === 'light' ? '☾' : '☀';
+
+  try {
+    localStorage.setItem(THEME_KEY,theme);
+  } catch {}
+}
+
+let savedTheme = 'dark';
+
+try {
+  savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+} catch {}
+
+applyTheme(savedTheme);
+
+$('themeToggle').onclick = () => {
+  applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+};
+
+// Connection status
+async function checkConnection() {
+  try {
+    const response = await fetch('/api/health');
+    const data = await response.json();
+
+    if (response.ok && data.ok && data.configured) {
+      $('connectionText').textContent = 'Nova connected';
+      $('connectionDot').style.background = '#28d99a';
+      $('connectionDot').style.boxShadow = '0 0 10px #28d99a';
+    } else {
+      $('connectionText').textContent = 'API key needed';
+      $('connectionDot').style.background = '#ffad42';
+      $('connectionDot').style.boxShadow = '0 0 10px #ffad42';
+    }
+  } catch {
+    $('connectionText').textContent = 'Connection unavailable';
+    $('connectionDot').style.background = '#ef476f';
+    $('connectionDot').style.boxShadow = '0 0 10px #ef476f';
+  }
+}
+
+checkConnection();
+setInterval(checkConnection,30000);
