@@ -1305,6 +1305,102 @@ $('themeToggle').onclick = () => {
   applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
 };
 
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('button');
+  if (!button) return;
+
+  const id = button.id;
+
+  const actions = {
+    chatTab: () => setMode('Chat'),
+    creativeTab: () => setMode('Creative'),
+
+    galleryBtn: () => $('galleryInput').click(),
+
+    cameraBtn: () => {
+      $('cameraMenu').classList.toggle('open');
+    },
+
+    takePhoto: () => {
+      $('cameraMenu').classList.remove('open');
+      $('cameraInput').click();
+    },
+
+    choosePhoto: () => {
+      $('cameraMenu').classList.remove('open');
+      $('galleryInput').click();
+    },
+
+    removeImage: clearSelectedImage,
+    newChatBtn: newChat,
+    historyNew: newChat,
+
+    historyToggle: () => {
+      $('historyPanel').classList.toggle('open');
+    },
+
+    sendBtn: sendMessage,
+
+    micBtn: () => {
+      if (!recognition) {
+        alert('Voice typing is not supported by this browser.');
+      } else if (isListening) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (error) {
+          console.warn(error);
+        }
+      }
+    },
+
+    speakBtn: () => {
+      speechEnabled = !speechEnabled;
+      $('speakBtn').textContent = speechEnabled ? '🔊' : '🔇';
+
+      if (!speechEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      $('voiceHint').textContent = speechEnabled
+        ? '🔊 Read-aloud enabled for Nova responses'
+        : 'Nova AI · Ask anything · Share an image';
+    },
+
+    themeToggle: () => {
+      applyTheme(
+        document.body.classList.contains('light') ? 'dark' : 'light'
+      );
+    }
+  };
+
+  const suggestion = button.closest('.suggestion[data-prompt]');
+
+  if (suggestion) {
+    event.preventDefault();
+    input.value = suggestion.dataset.prompt || '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+    sendMessage();
+    return;
+  }
+
+  if (actions[id]) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    actions[id]();
+  }
+}, true);
+
+// Report interface errors
+window.addEventListener('error', function(event) {
+  console.error('Nova interface error:', event.error || event.message);
+});
+
+window.addEventListener('unhandledrejection', function(event) {
+  console.error('Nova promise error:', event.reason);
+});
 // Connection status
 async function checkConnection() {
   try {
