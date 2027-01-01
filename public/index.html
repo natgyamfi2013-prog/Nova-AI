@@ -882,7 +882,14 @@ function setMode(mode) {
 document.querySelectorAll('.mode-tab').forEach(button => {
   button.addEventListener('click', () => setMode(button.dataset.mode));
 });
-
+document.querySelectorAll('.suggestion[data-prompt]').forEach(button => {
+  button.addEventListener('click', () => {
+    input.value = button.dataset.prompt || '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+    sendMessage();
+  });
+});
 function clearSelectedImage() {
   selectedImage = null;
   selectedImageUrl = null;
